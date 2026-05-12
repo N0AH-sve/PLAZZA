@@ -1,0 +1,10 @@
+/.idea/
+/lib/
+/site/
+plazza
+/unit_tests
+/build/
+/.cache
+/compile_commands.json
+/tests/lib/
+*.pdf

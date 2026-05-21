@@ -15,8 +15,8 @@ class MessageQueue {
     explicit MessageQueue(const std::string &name);
     ~MessageQueue();
 
-    void send(const PizzaMessage &msg) const;
-    void receive(PizzaMessage &msg) const;
+    MessageQueue &operator<<(const PizzaMessage &msg);
+    MessageQueue &operator>>(PizzaMessage &msg);
 
   private:
     mqd_t _mqd;

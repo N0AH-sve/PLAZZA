@@ -2,7 +2,7 @@
 // Created by noah on 21/05/2026.
 //
 
-#include "../MessageQueue.hpp"
+#include "MessageQueue.hpp"
 
 #include <mqueue.h>
 
@@ -29,20 +29,24 @@ MessageQueue::MessageQueue(const std::string &name) : _name(name) {
     _mqd = mqd;
 }
 
-void MessageQueue::send(const PizzaMessage &msg) const {
+MessageQueue &MessageQueue::operator<<(const PizzaMessage &msg) {
     if (mq_send(_mqd, reinterpret_cast<const char *>(&msg),
                 sizeof(PizzaMessage), 0) == -1) {
-        throw std::runtime_error("error in sending");
+        throw std::runtime_error("error in  mq_send");
     }
+    return *this;
 }
 
-void MessageQueue::receive(PizzaMessage &msg) const {
-    ssize_t bytes = mq_receive(_mqd, reinterpret_cast<char *>(&msg),
-                               sizeof(PizzaMessage), nullptr);
+MessageQueue &MessageQueue::operator>>(PizzaMessage &msg) {
+    unsigned int prio = 0;
+
+    ssize_t const bytes = mq_receive(_mqd, reinterpret_cast<char *>(&msg),
+                                     sizeof(PizzaMessage), &prio);
 
     if (bytes == -1) {
-        throw std::runtime_error("error in  receive: ");
+        throw std::runtime_error("error   in mq_receive");
     }
+    return *this;
 }
 
 MessageQueue::~MessageQueue() {

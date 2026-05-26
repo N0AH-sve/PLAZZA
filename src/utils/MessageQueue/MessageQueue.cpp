@@ -18,11 +18,11 @@ MessageQueue::MessageQueue(const std::string &name) : _name(name) {
     attr.mq_msgsize = sizeof(PizzaMessage);
     attr.mq_curmsgs = 0;
 
-    if (name.at(0) == '/') {
+    if (name.at(0) != '/') {
         throw std::runtime_error(
             "mqd_t is not a valid name, have to begin by the character slash.");
     }
-    mqd = mq_open(_name.c_str(), O_CREAT, O_EXCL, attr);
+    mqd = mq_open(_name.c_str(), O_CREAT | O_RDWR, 0644, &attr);
     if (mqd == -1) {
         throw std::runtime_error("mqd_t cannot be created.");
     }

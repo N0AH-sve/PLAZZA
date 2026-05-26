@@ -1,4 +1,5 @@
-# add_subdirectory(Kitchens)
+add_subdirectory(Cooks)
+add_subdirectory(Kitchens)
 add_subdirectory(Pizzas)
 add_subdirectory(utils)
 # add_subdirectory(Reception)

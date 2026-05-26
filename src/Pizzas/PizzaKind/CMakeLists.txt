@@ -10,4 +10,3 @@ add_library(PizzaKind STATIC
 )
 
 target_include_directories(PizzaKind PUBLIC .)
-target_link_libraries(PizzaKind PUBLIC ..)

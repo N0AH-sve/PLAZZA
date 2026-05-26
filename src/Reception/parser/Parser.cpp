@@ -1,0 +1,72 @@
+#include "Parser.hpp"
+
+#include <map>
+#include <regex>
+#include <sstream>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "IPizza.hpp"
+#include "WrongCommand.hpp"
+
+namespace plazza::reception {
+static const std::map<std::string, pizza::PizzaType> mapPizza = {
+    {"regina", pizza::Regina},
+    {"margarita", pizza::Margarita},
+    {"americana", pizza::Americana},
+    {"fantasia", pizza::Fantasia},
+};
+
+static const std::map<std::string, pizza::PizzaSize> mapPizzaSize = {
+    {"S", pizza::S},   {"M", pizza::M},     {"L", pizza::L},
+    {"XL", pizza::XL}, {"XXL", pizza::XXL},
+};
+
+bool Parser::getNumber(const std::string& word) {
+    const std::regex motif("^x[1-9][0-9]*;$");
+
+    return std::regex_match(word, motif);
+}
+
+std::vector<order> Parser::getOrder(const std::vector<std::string>& words) {
+    std::vector<order> orders{};
+    order orderTmp{};
+    int i = 0;
+
+    for (const auto& word : words) {
+        if (i % 3 == 0 && mapPizza.contains(word)) {
+            orderTmp.pizzaType = mapPizza.at(word);
+        } else if (i % 3 == 1 && mapPizzaSize.contains(word)) {
+            orderTmp.pizzaSize = mapPizzaSize.at(word);
+        } else if (i % 3 == 2) {
+            if (orderTmp.pizzaType == 0 || orderTmp.pizzaSize == 0 ||
+                !getNumber(word)) {
+                throw shared::exception::WrongCommand("Wrong command");
+            }
+            std::string_view number(word);
+            number.remove_prefix(1);
+            number.remove_suffix(1);
+            orderTmp.quantity = std::stoi(std::string(number));
+            orders.push_back(orderTmp);
+            orderTmp = {};
+        }
+        i++;
+    }
+    return orders;
+}
+
+Parser::Parser(const std::string& cmd) {
+    std::stringstream ss(cmd);
+    std::string word;
+    std::vector<std::string> words;
+
+    while (ss >> word) {
+        words.push_back(word);
+    }
+    if (words.empty() || words.size() % 3 != 0) {
+        throw shared::exception::WrongCommand("Wrong command");
+    }
+    _order = getOrder(words);
+}
+}  // namespace plazza::reception

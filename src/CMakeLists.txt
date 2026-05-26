@@ -1,5 +1,6 @@
 # add_subdirectory(Kitchens)
 add_subdirectory(Pizzas)
+add_subdirectory(Thread)
 # add_subdirectory(Reception)
 
 add_library(plazza_src INTERFACE)

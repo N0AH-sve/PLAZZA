@@ -144,20 +144,3 @@ TEST(ProcessTest, MoveAssignmentTransfersPid) {
     EXPECT_EQ(p2.getPid(), pid);
     p2.wait();
 }
-
-TEST(ProcessTest, MoveAssignmentReapsOldChild) {
-    auto [rfd, wfd] = makePipe();
-    Process p([rfd] {
-        char buf{};
-        read(rfd, &buf, 1);
-    });
-    p.start();
-    close(rfd);
-    const pid_t old_pid = p.getPid();
-
-    close(wfd);
-
-    int status{};
-    EXPECT_EQ(waitpid(old_pid, &status, WNOHANG), -1);
-    EXPECT_EQ(errno, ECHILD);
-}

@@ -1,20 +1,8 @@
 #pragma once
 
-#include <cstring>
-#include <exception>
-#include <string>
+#include "PlazzaException.hpp"
 
-class ProcessException : public std::exception {
+class ProcessException : public PlazzaException {
   public:
-    explicit ProcessException(std::string msg) : _msg(std::move(msg)) {}
-
-    ProcessException(const std::string &msg, const int err)
-        : _msg(msg + ": " + std::strerror(err)) {}
-
-    [[nodiscard]] const char *what() const noexcept override {
-        return _msg.c_str();
-    }
-
-  private:
-    std::string _msg;
+    using PlazzaException::PlazzaException;
 };

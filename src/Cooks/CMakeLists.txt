@@ -1,0 +1,6 @@
+add_library(Cooks STATIC
+        Cook.cpp
+        Cook.hpp
+)
+
+target_include_directories(Cooks PUBLIC .)

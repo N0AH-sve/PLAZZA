@@ -64,8 +64,16 @@ void Process::wait() {
         return;
     }
     int status{};
-    waitpid(_pid, &status, 0);
-    _reaped = true;
+    pid_t result{};
+    while (true) {
+        result = waitpid(_pid, &status, 0);
+        if (result != -1 || errno != EINTR) {
+            break;
+        }
+    }
+    if (result == _pid || (result == -1 && errno == ECHILD)) {
+        _reaped = true;
+    }
 }
 
 bool Process::isRunning() {
@@ -89,7 +97,8 @@ void Process::kill(const int signal) const {
 
 void Process::_reapIfDone() {
     int status{};
-    if (const pid_t result = waitpid(_pid, &status, WNOHANG); result != 0) {
+    if (const pid_t result = waitpid(_pid, &status, WNOHANG);
+        result == _pid || (result == -1 && errno == ECHILD)) {
         _reaped = true;
     }
 }
@@ -99,9 +108,15 @@ void Process::_terminate() {
         return;
     }
     int status{};
-    if (const pid_t result = waitpid(_pid, &status, WNOHANG); result == 0) {
+    if (const pid_t probe = waitpid(_pid, &status, WNOHANG); probe == 0) {
         ::kill(_pid, SIGTERM);
-        waitpid(_pid, &status, 0);
+        pid_t result{};
+        while (true) {
+            result = waitpid(_pid, &status, 0);
+            if (result != -1 || errno != EINTR) {
+                break;
+            }
+        }
     }
     _reaped = true;
 }

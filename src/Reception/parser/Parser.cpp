@@ -24,7 +24,7 @@ static const std::map<std::string, pizza::PizzaSize> mapPizzaSize = {
 };
 
 bool Parser::getNumber(const std::string& word) {
-    const std::regex motif("^x[1-9][0-9]*;$");
+    static const std::regex motif("^x[1-9][0-9]*;$");
 
     return std::regex_match(word, motif);
 }
@@ -47,7 +47,11 @@ std::vector<order> Parser::getOrder(const std::vector<std::string>& words) {
             std::string_view number(word);
             number.remove_prefix(1);
             number.remove_suffix(1);
-            orderTmp.quantity = std::stoi(std::string(number));
+            try {
+                orderTmp.quantity = std::stoi(std::string(number));
+            } catch (...) {
+                throw shared::exception::WrongCommand("Wrong command");
+            }
             orders.push_back(orderTmp);
             orderTmp = {};
         }

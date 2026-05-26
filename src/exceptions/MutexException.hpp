@@ -1,19 +1,8 @@
 #pragma once
 
-#include <exception>
-#include <string>
+#include "PlazzaException.hpp"
 
-namespace plazza {
-
-/// Exception thrown by Mutex on any locking or unlocking failure.
-class MutexException : public std::exception {
+class MutexException : public PlazzaException {
   public:
-    explicit MutexException(const std::string &msg) : _msg("MutexException: " + msg) {}
-
-    const char *what() const noexcept override { return _msg.c_str(); }
-
-  private:
-    std::string _msg;
+    using PlazzaException::PlazzaException;
 };
-
-}  // namespace plazza

@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 
@@ -171,4 +172,21 @@ TEST(ThreadTest, MoveAssignmentJoinsOldThread) {
     block = false;
     t = Thread([]() {});
     EXPECT_TRUE(ran);
+}
+
+TEST(ThreadTest, CallableWithArgs) {
+    std::atomic<int> result{0};
+    Thread t([](std::atomic<int>& out, int val) { out = val; }, std::ref(result), 42);
+    t.start();
+    t.join();
+    EXPECT_EQ(result.load(), 42);
+}
+
+TEST(ThreadTest, MoveOnlyCallable) {
+    auto flag = std::make_unique<std::atomic<bool>>(false);
+    std::atomic<bool>* ptr = flag.get();
+    Thread t([f = std::move(flag)] { *f = true; });
+    t.start();
+    t.join();
+    EXPECT_TRUE(ptr->load());
 }

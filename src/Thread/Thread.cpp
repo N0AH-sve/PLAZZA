@@ -4,9 +4,6 @@
 
 #include "exceptions/ThreadException.hpp"
 
-Thread::Thread(std::function<void()> fn)
-    : _fn(std::move(fn)), _state(std::make_shared<State>()) {}
-
 Thread::~Thread() noexcept {
     if (_thread.joinable()) {
         _thread.join();

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <concepts>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -8,7 +9,11 @@
 
 class Thread {
   public:
-    explicit Thread(std::function<void()> fn);
+    template <typename F, typename... Args>
+        requires(!std::same_as<std::decay_t<F>, Thread>)
+    explicit Thread(F &&fn, Args &&...args)
+        : _fn(makeCallable(std::forward<F>(fn), std::forward<Args>(args)...)),
+          _state(std::make_shared<State>()) {}
 
     ~Thread() noexcept;
 
@@ -33,6 +38,14 @@ class Thread {
         std::atomic<bool> running{false};
         std::exception_ptr exception{nullptr};
     };
+
+    template <typename F, typename... Args>
+    static std::function<void()> makeCallable(F &&fn, Args &&...args) {
+        auto shared = std::make_shared<std::decay_t<F>>(std::forward<F>(fn));
+        return [shared, ... args = std::forward<Args>(args)]() mutable {
+            std::invoke(*shared, std::move(args)...);
+        };
+    }
 
     std::function<void()> _fn;
     std::thread _thread;

@@ -33,13 +33,15 @@ Thread &Thread::operator=(Thread &&other) noexcept {
 }
 
 void Thread::start() {
-    if (_thread.joinable()) {
+    if (_thread.joinable() || (_state && _state->running.load())) {
         throw ThreadException("Thread already started");
     }
-    _state->exception = nullptr;
-    auto state = _state;
+
+    auto newState = std::make_shared<State>();
+    newState->exception = nullptr;
+    _state = newState;
     try {
-        _thread = std::thread([state, fn = _fn]() {
+        _thread = std::thread([state = newState, fn = _fn] {
             state->running = true;
             try {
                 fn();

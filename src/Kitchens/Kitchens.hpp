@@ -24,7 +24,7 @@ class Kitchens {
 
     void updateIngredients(std::map<pizza::Ingredient, std::size_t>& ingredients); // fonction qui est appelé par un cook, et qui lui permettra d'enlever tant d'ingrédients .
     void putToWork(); // parser les cooks et en déclencher un
-    // TODO : rajouter une fonction qui nous permettra d'exécuter status (pour que la réception fasse son choix de kitchen), et penser a y rajouter le log dans ce status, comme la reception n'appelle qu'une seule et unique fct
+    // TODO : rajouter une fonction qui nous permettra d'éxécuter styatus (pour que la réception fasse son choix de kitchen), et penser a y rajouter le log dans ce status, comme la reception n'appelle qu'une seule et unique fct
 
   private:
     std::vector<ThreadPool> _threadpool;

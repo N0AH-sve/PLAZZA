@@ -1,5 +1,6 @@
 #include "Parser.hpp"
 
+#include <iostream>
 #include <map>
 #include <regex>
 #include <sstream>
@@ -24,7 +25,7 @@ static const std::map<std::string, pizza::PizzaSize> mapPizzaSize = {
 };
 
 bool Parser::getNumber(const std::string& word) {
-    static const std::regex motif("^x[1-9][0-9]*;$");
+    static const std::regex motif("^x[1-9][0-9]*;?$");
 
     return std::regex_match(word, motif);
 }
@@ -32,21 +33,23 @@ bool Parser::getNumber(const std::string& word) {
 std::vector<order> Parser::setOrder(const std::vector<std::string>& words) {
     std::vector<order> orders{};
     order orderTmp{};
-    int i = 0;
-
-    for (const auto& word : words) {
+    for (int i = 0; i < words.size(); i++) {
+        auto word = words.at(i);
         if (i % 3 == 0 && mapPizza.contains(word)) {
             orderTmp.pizzaType = mapPizza.at(word);
         } else if (i % 3 == 1 && mapPizzaSize.contains(word)) {
             orderTmp.pizzaSize = mapPizzaSize.at(word);
         } else if (i % 3 == 2) {
             if (orderTmp.pizzaType == 0 || orderTmp.pizzaSize == 0 ||
-                !getNumber(word)) {
+                !getNumber(word) ||
+                (i != words.size() - 1 && word.back() != ';')) {
                 throw shared::exception::WrongCommand("Wrong command");
             }
             std::string_view number(word);
             number.remove_prefix(1);
-            number.remove_suffix(1);
+            if (word.back() == ';') {
+                number.remove_suffix(1);
+            }
             try {
                 orderTmp.quantity = std::stoi(std::string(number));
             } catch (...) {
@@ -55,7 +58,6 @@ std::vector<order> Parser::setOrder(const std::vector<std::string>& words) {
             orders.push_back(orderTmp);
             orderTmp = {};
         }
-        i++;
     }
     return orders;
 }

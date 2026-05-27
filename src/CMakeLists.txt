@@ -17,7 +17,7 @@ add_executable(plazza_src
 
 set_target_properties(plazza_src PROPERTIES
         OUTPUT_NAME "plazza"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}"
 )
 
-add_library(plazza_src INTERFACE)
-target_link_libraries(plazza_src INTERFACE Pizzas Process Thread Mutex ConditionVariable shared Reception Utils)
+target_link_libraries(plazza_src PRIVATE Pizzas Process Thread Mutex ConditionVariable shared Reception Utils)

@@ -25,8 +25,11 @@ void Mutex::unlock() {
 }
 
 bool Mutex::tryLock() {
-    const bool acquired = _mutex.try_lock();
-    return acquired;
+    try {
+        return _mutex.try_lock();
+    } catch (const std::system_error &e) {
+        throw MutexException(std::string("tryLock() failed: ") + e.what());
+    }
 }
 
 std::mutex &Mutex::getNative() { return _mutex; }

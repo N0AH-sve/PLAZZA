@@ -1,15 +1,21 @@
 #include "Kitchens.hpp"
 
+#include <cstddef>
+#include <map>
+#include <vector>
+
+#include "../Pizzas/IPizza.hpp"
+
 namespace plazza {
 
-Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,
-                   const std::size_t time_replace_ingredient,
-                   const std::size_t cooking_time)
+Kitchens::Kitchens(const std::size_t id, const std::size_t nbCooks,
+                   const std::size_t timeReplaceIngredient,
+                   const std::size_t cookingTime)
     : _id(id),
-      _nb_cooks(nb_cooks),
-      _time_replace_ingredient(time_replace_ingredient),
-      _cooking_time(cooking_time) {
-    for (int i = 0; i < _nb_cooks; ++i) {
+      _nbCooks(nbCooks),
+      _timeReplaceIngredient(timeReplaceIngredient),
+      _cookingTime(cookingTime) {
+    for (int i = 0; i < _nbCooks; ++i) {
         Cook cook;
         _cooks.push_back(cook);
     }
@@ -25,9 +31,13 @@ Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,
 }
 
 std::size_t Kitchens::id() const { return _id; }
-std::size_t Kitchens::nb_cooks() const { return _nb_cooks; }
-std::size_t Kitchens::time_replace_ingredient() const { return _time_replace_ingredient; }
-std::size_t Kitchens::cooking_time() const { return _cooking_time; }
+std::size_t Kitchens::nbCooks() const { return _nbCooks; }
+std::size_t Kitchens::timeReplaceIngredient() const {
+    return _timeReplaceIngredient;
+}
+std::size_t Kitchens::cookingTime() const { return _cookingTime; }
 const std::vector<Cook>& Kitchens::cooks() const { return _cooks; }
-const std::map<pizza::Ingredient, std::size_t>& Kitchens::ingredients() const {return _ingredients; }
+const std::map<pizza::Ingredient, std::size_t>& Kitchens::ingredients() const {
+    return _ingredients;
+}
 }  // namespace plazza

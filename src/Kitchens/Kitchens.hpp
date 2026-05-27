@@ -3,35 +3,41 @@
 #include <map>
 #include <vector>
 
-#include "../Cooks/Cook.hpp"
-#include "IPizza.hpp"
+#include "../Pizzas/IPizza.hpp"
 namespace plazza {
 
 class Kitchens {
   public:
-    Kitchens(std::size_t id, std::size_t nb_cooks,
-             std::size_t time_replace_ingredient, std::size_t cooking_time);
+    Kitchens(std::size_t id, std::size_t nbCooks,
+             std::size_t timeReplaceIngredient, std::size_t cookingTime);
     ~Kitchens() = default;
 
     [[nodiscard]] std::size_t id() const;
-    [[nodiscard]] std::size_t nb_cooks() const;
-    [[nodiscard]] std::size_t time_replace_ingredient() const;
-    [[nodiscard]] std::size_t cooking_time() const;
+    [[nodiscard]] std::size_t nbCooks() const;
+    [[nodiscard]] std::size_t timeReplaceIngredient() const;
+    [[nodiscard]] std::size_t cookingTime() const;
     [[nodiscard]] const std::vector<Cook>& cooks() const;
-    [[nodiscard]] const std::map<pizza::Ingredient, std::size_t>& ingredients() const;
+    [[nodiscard]] const std::map<pizza::Ingredient, std::size_t>& ingredients()
+        const;
 
-    void updateIngredients(std::map<pizza::Ingredient, std::size_t>& ingredients); // fonction qui est appelé par un cook, et qui lui permettra d'enlever tant d'ingrédients .
-    void putToWork(); // parser les cooks et en déclencher un
-    // TODO : rajouter une fonction qui nous permettra d'éxécuter styatus (pour que la réception fasse son choix de kitchen), et penser a y rajouter le log dans ce status, comme la reception n'appelle qu'une seule et unique fct
+    void updateIngredients(
+        std::map<pizza::Ingredient, std::size_t>&
+            ingredients);  // fonction qui est appelé par un cook, et qui lui
+                           // permettra d'enlever tant d'ingrédients .
+    void putToWork();      // parser les cooks et en déclencher un
+    // TODO : rajouter une fonction qui nous permettra d'éxécuter styatus (pour
+    // que la réception fasse son choix de kitchen), et penser a y rajouter le
+    // log dans ce status, comme la reception n'appelle qu'une seule et unique
+    // fct
 
   private:
     std::size_t _id;
-    std::size_t _nb_cooks;
-    std::size_t _time_replace_ingredient;
-    std::size_t _cooking_time;
+    std::size_t _nbCooks;
+    std::size_t _timeReplaceIngredient;
+    std::size_t _cookingTime;
     std::vector<Cook> _cooks;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
-    std::size_t working_time{0};
+    std::size_t workingTime{0};
 };
 
 }  // namespace plazza

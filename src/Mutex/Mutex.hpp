@@ -7,7 +7,6 @@ namespace plazza {
 class Mutex {
   public:
     Mutex() = default;
-    ~Mutex();
 
     Mutex(const Mutex &) = delete;
     Mutex &operator=(const Mutex &) = delete;
@@ -24,7 +23,6 @@ class Mutex {
 
   private:
     std::mutex _mutex;
-    bool _locked{false};
 };
 
 class MutexGuard {

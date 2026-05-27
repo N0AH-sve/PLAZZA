@@ -35,7 +35,7 @@ TEST(MutexTest, LockAndUnlockSucceed) {
 
 TEST(MutexTest, TryLockSucceedsWhenFree) {
     Mutex m;
-    ASSERT_TRUE(m.tryLock());
+    EXPECT_TRUE(m.tryLock());
     m.unlock();
 }
 
@@ -61,8 +61,8 @@ TEST(MutexTest, TryLockFailsWhenHeldByAnotherThread) {
 TEST(MutexTest, MultipleLockUnlockCyclesSucceed) {
     Mutex m;
     for (int i = 0; i < 10; i++) {
-        ASSERT_NO_THROW(m.lock());
-        ASSERT_NO_THROW(m.unlock());
+        EXPECT_NO_THROW(m.lock());
+        EXPECT_NO_THROW(m.unlock());
     }
 }
 

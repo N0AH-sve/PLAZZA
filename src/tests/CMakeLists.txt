@@ -5,6 +5,7 @@ add_executable(unit_tests
         src/TestParser.cpp
         src/ProcessTests.cpp
         src/MutexTests.cpp
+        src/ConditionVariableTests.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
@@ -13,6 +14,7 @@ target_link_libraries(unit_tests PRIVATE
         Pizzas
         Process
         Mutex
+        ConditionVariable
 )
 
 gtest_discover_tests(unit_tests)

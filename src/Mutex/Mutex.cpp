@@ -33,6 +33,11 @@ std::mutex &Mutex::getNative() { return _mutex; }
 
 MutexGuard::MutexGuard(Mutex &mutex) : _mutex(mutex) { _mutex.lock(); }
 
-MutexGuard::~MutexGuard() { _mutex.unlock(); }
+MutexGuard::~MutexGuard() noexcept {
+    try {
+        _mutex.unlock();
+    } catch (...) {
+    }
+}
 
 }  // namespace plazza

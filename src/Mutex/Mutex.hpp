@@ -28,7 +28,7 @@ class Mutex {
 class MutexGuard {
   public:
     explicit MutexGuard(Mutex &mutex);
-    ~MutexGuard();
+    ~MutexGuard() noexcept;
 
     MutexGuard(const MutexGuard &) = delete;
     MutexGuard &operator=(const MutexGuard &) = delete;

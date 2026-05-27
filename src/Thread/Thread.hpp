@@ -15,7 +15,7 @@ class Thread {
         : _fn(makeCallable(std::forward<F>(fn), std::forward<Args>(args)...)),
           _state(std::make_shared<State>()) {}
 
-    ~Thread() noexcept;
+    ~Thread();
 
     Thread(const Thread &) = delete;
     Thread &operator=(const Thread &) = delete;

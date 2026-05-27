@@ -6,9 +6,22 @@
 
 using shared::exception::ThreadException;
 
-Thread::~Thread() noexcept {
-    if (_thread.joinable()) {
-        _thread.join();
+Thread::~Thread() {
+    try {
+        if (_thread.joinable()) {
+            if (_thread.get_id() == std::this_thread::get_id()) {
+                try {
+                    _thread.detach();
+                } catch (...) {
+                }
+            } else {
+                try {
+                    _thread.join();
+                } catch (const std::system_error &) {
+                }
+            }
+        }
+    } catch (...) {
     }
 }
 

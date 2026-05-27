@@ -5,7 +5,7 @@
 
 namespace plazza {
 
-struct PizzaMessage {
+struct PizzaPacket {
     int type;
     int size;
 };
@@ -15,8 +15,8 @@ class MessageQueue {
     explicit MessageQueue(const std::string &name);
     ~MessageQueue();
 
-    MessageQueue &operator<<(const PizzaMessage &msg);
-    MessageQueue &operator>>(PizzaMessage &msg);
+    MessageQueue &operator<<(const PizzaPacket &msg);
+    MessageQueue &operator>>(PizzaPacket &msg);
 
   private:
     mqd_t _mqd;

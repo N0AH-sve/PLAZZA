@@ -6,7 +6,9 @@
 #include <stdexcept>
 
 #include "Process/Process.hpp"
-#include "exceptions/ProcessException.hpp"
+#include "shared/exception/ProcessException.hpp"
+
+using shared::exception::ProcessException;
 
 static std::pair<int, int> makePipe() {
     int fds[2];

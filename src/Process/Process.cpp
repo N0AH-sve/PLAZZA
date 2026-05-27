@@ -6,7 +6,9 @@
 #include <cerrno>
 #include <csignal>
 
-#include "exceptions/ProcessException.hpp"
+#include "../shared/exception/ProcessException.hpp"
+
+using shared::exception::ProcessException;
 
 Process::Process(std::function<void()> fn) : _fn(std::move(fn)) {}
 
@@ -43,7 +45,7 @@ void Process::start() {
 
     const pid_t pid = fork();
     if (pid < 0) {
-        throw ProcessException("fork() failed", errno);
+        throw ProcessException("fork() failed");
     }
 
     if (pid == 0) {
@@ -91,7 +93,7 @@ void Process::kill(const int signal) const {
         throw ProcessException("Cannot send signal: process is not running");
     }
     if (::kill(_pid, signal) != 0) {
-        throw ProcessException("kill() failed", errno);
+        throw ProcessException("kill() failed");
     }
 }
 

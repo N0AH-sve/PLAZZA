@@ -2,7 +2,9 @@
 
 #include <system_error>
 
-#include "exceptions/ThreadException.hpp"
+#include "shared/exception/ThreadException.hpp"
+
+using shared::exception::ThreadException;
 
 Thread::~Thread() noexcept {
     if (_thread.joinable()) {
@@ -46,8 +48,8 @@ void Thread::start() {
             }
             state->running = false;
         });
-    } catch (const std::system_error &e) {
-        throw ThreadException("Failed to create thread", e.code().value());
+    } catch (const std::system_error &) {
+        throw ThreadException("Failed to create thread");
     }
 }
 

@@ -7,7 +7,9 @@
 #include <thread>
 
 #include "Thread/Thread.hpp"
-#include "exceptions/ThreadException.hpp"
+#include "shared/exception/ThreadException.hpp"
+
+using shared::exception::ThreadException;
 
 using namespace std::chrono_literals;
 
@@ -176,7 +178,8 @@ TEST(ThreadTest, MoveAssignmentJoinsOldThread) {
 
 TEST(ThreadTest, CallableWithArgs) {
     std::atomic<int> result{0};
-    Thread t([](std::atomic<int>& out, int val) { out = val; }, std::ref(result), 42);
+    Thread t([](std::atomic<int>& out, int val) { out = val; },
+             std::ref(result), 42);
     t.start();
     t.join();
     EXPECT_EQ(result.load(), 42);
@@ -184,7 +187,7 @@ TEST(ThreadTest, CallableWithArgs) {
 
 TEST(ThreadTest, MoveOnlyCallable) {
     auto flag = std::make_unique<std::atomic<bool>>(false);
-    std::atomic<bool>* ptr = flag.get();
+    const std::atomic<bool>* ptr = flag.get();
     Thread t([f = std::move(flag)] { *f = true; });
     t.start();
     t.join();

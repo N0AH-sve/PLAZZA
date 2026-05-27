@@ -3,8 +3,11 @@
 #include <map>
 #include <vector>
 
-#include "../Pizzas/IPizza.hpp"
+#include "IPizza.hpp"
+
 namespace plazza {
+
+class Cook;
 
 class Kitchens {
   public:

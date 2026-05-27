@@ -3,6 +3,11 @@ add_subdirectory(Kitchens)
 add_subdirectory(Pizzas)
 add_subdirectory(Reception)
 
+add_subdirectory(Process)
+add_subdirectory(Thread)
+add_subdirectory(Mutex)
+add_subdirectory(ConditionVariable)
+
 add_subdirectory(shared)
 add_subdirectory(utils)
 
@@ -14,4 +19,5 @@ set_target_properties(plazza_src PROPERTIES
         OUTPUT_NAME "plazza"
 )
 
-target_link_libraries(plazza_src PRIVATE Pizzas shared Reception Utils)
+add_library(plazza_src INTERFACE)
+target_link_libraries(plazza_src INTERFACE Pizzas Process Thread Mutex ConditionVariable shared Reception Utils)

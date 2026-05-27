@@ -1,10 +1,10 @@
 #include "Kitchens.hpp"
 
+#include "../Cooks/Cook.hpp"
+
 #include <cstddef>
 #include <map>
 #include <vector>
-
-#include "../Pizzas/IPizza.hpp"
 
 namespace plazza {
 

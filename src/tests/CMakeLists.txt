@@ -5,6 +5,7 @@ add_executable(unit_tests
         src/TestParser.cpp
         src/ProcessTests.cpp
         src/MutexTests.cpp
+        src/ThreadTests.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
@@ -13,6 +14,7 @@ target_link_libraries(unit_tests PRIVATE
         Pizzas
         Process
         Mutex
+        Thread
 )
 
 gtest_discover_tests(unit_tests)

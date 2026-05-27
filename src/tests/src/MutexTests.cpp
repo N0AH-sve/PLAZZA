@@ -3,7 +3,10 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <stdexcept>
 #include <thread>
+#include <type_traits>
+#include <vector>
 
 #include "Mutex/Mutex.hpp"
 
@@ -26,13 +29,13 @@ bool waitUntil(Pred pred, const std::chrono::milliseconds timeout = 200ms) {
 
 TEST(MutexTest, LockAndUnlockSucceed) {
     Mutex m;
-    EXPECT_NO_THROW(m.lock());
+    ASSERT_NO_THROW(m.lock());
     EXPECT_NO_THROW(m.unlock());
 }
 
 TEST(MutexTest, TryLockSucceedsWhenFree) {
     Mutex m;
-    EXPECT_TRUE(m.tryLock());
+    ASSERT_TRUE(m.tryLock());
     m.unlock();
 }
 
@@ -58,8 +61,8 @@ TEST(MutexTest, TryLockFailsWhenHeldByAnotherThread) {
 TEST(MutexTest, MultipleLockUnlockCyclesSucceed) {
     Mutex m;
     for (int i = 0; i < 10; i++) {
-        EXPECT_NO_THROW(m.lock());
-        EXPECT_NO_THROW(m.unlock());
+        ASSERT_NO_THROW(m.lock());
+        ASSERT_NO_THROW(m.unlock());
     }
 }
 

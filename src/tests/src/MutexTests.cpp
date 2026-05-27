@@ -5,7 +5,7 @@
 #include <condition_variable>
 #include <thread>
 
-#include "mutex/Mutex.hpp"
+#include "Mutex/Mutex.hpp"
 
 using namespace plazza;
 using namespace std::chrono_literals;
@@ -73,11 +73,11 @@ TEST(MutexTest, OnlyOneThreadInsideCriticalSection) {
     auto worker = [&] {
         for (int i = 0; i < iters; i++) {
             m.lock();
-            if (inside++ != 1) {
+            if (inside++ != 0) {
                 violated = true;
             }
             std::this_thread::yield();
-            if (inside-- != 0) {
+            if (inside-- != 1) {
                 violated = true;
             }
             m.unlock();

@@ -15,7 +15,7 @@ MessageQueue::MessageQueue(const std::string &name) : _name(name) {
     struct mq_attr attr;
     attr.mq_flags = 0;
     attr.mq_maxmsg = 10;
-    attr.mq_msgsize = sizeof(PizzaMessage);
+    attr.mq_msgsize = sizeof(PizzaPacket);
     attr.mq_curmsgs = 0;
 
     if (name.at(0) != '/') {
@@ -29,19 +29,19 @@ MessageQueue::MessageQueue(const std::string &name) : _name(name) {
     _mqd = mqd;
 }
 
-MessageQueue &MessageQueue::operator<<(const PizzaMessage &msg) {
+MessageQueue &MessageQueue::operator<<(const PizzaPacket &msg) {
     if (mq_send(_mqd, reinterpret_cast<const char *>(&msg),
-                sizeof(PizzaMessage), 0) == -1) {
+                sizeof(PizzaPacket), 0) == -1) {
         throw std::runtime_error("error in  mq_send");
     }
     return *this;
 }
 
-MessageQueue &MessageQueue::operator>>(PizzaMessage &msg) {
+MessageQueue &MessageQueue::operator>>(PizzaPacket &msg) {
     unsigned int prio = 0;
 
     ssize_t const bytes = mq_receive(_mqd, reinterpret_cast<char *>(&msg),
-                                     sizeof(PizzaMessage), &prio);
+                                     sizeof(PizzaPacket), &prio);
 
     if (bytes == -1) {
         throw std::runtime_error("error   in mq_receive");

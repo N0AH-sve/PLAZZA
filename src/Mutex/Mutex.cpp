@@ -2,7 +2,9 @@
 
 #include <iostream>
 
-#include "exceptions/MutexException.hpp"
+#include "../shared/exception/MutexException.hpp"
+
+using shared::exception::MutexException;
 
 namespace plazza {
 

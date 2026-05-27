@@ -1,5 +1,7 @@
 #include "Kitchens.hpp"
 
+#include "../Cooks/Cook.hpp"
+
 namespace plazza {
 
 Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,

@@ -1,9 +1,12 @@
 #pragma once
 
 #include <condition_variable>
+#include <string>
+#include <system_error>
 #include <utility>
 
 #include "Mutex/Mutex.hpp"
+#include "shared/exception/ConditionVariableException.hpp"
 
 namespace plazza {
 
@@ -22,7 +25,16 @@ class ConditionVariable {
     template <typename Predicate>
     void wait(Mutex &mutex, Predicate pred) {
         std::unique_lock lock(mutex.getNative(), std::adopt_lock);
-        _variable.wait(lock, std::move(pred));
+        try {
+            _variable.wait(lock, std::move(pred));
+        } catch (const std::system_error &e) {
+            lock.release();
+            throw shared::exception::ConditionVariableException(
+                std::string("wait() failed: ") + e.what());
+        } catch (...) {
+            lock.release();
+            throw;
+        }
         lock.release();
     }
 

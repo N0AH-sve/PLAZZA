@@ -29,7 +29,7 @@ bool Parser::getNumber(const std::string& word) {
     return std::regex_match(word, motif);
 }
 
-std::vector<order> Parser::getOrder(const std::vector<std::string>& words) {
+std::vector<order> Parser::setOrder(const std::vector<std::string>& words) {
     std::vector<order> orders{};
     order orderTmp{};
     int i = 0;
@@ -60,6 +60,8 @@ std::vector<order> Parser::getOrder(const std::vector<std::string>& words) {
     return orders;
 }
 
+std::vector<order> Parser::getOrder() const { return _order; }
+
 Parser::Parser(const std::string& cmd) {
     std::stringstream ss(cmd);
     std::string word;
@@ -71,6 +73,6 @@ Parser::Parser(const std::string& cmd) {
     if (words.empty() || words.size() % 3 != 0) {
         throw shared::exception::WrongCommand("Wrong command");
     }
-    _order = getOrder(words);
+    _order = setOrder(words);
 }
 }  // namespace plazza::reception

@@ -11,14 +11,14 @@ class Cook;
 
 class Kitchens {
   public:
-    Kitchens(std::size_t id, std::size_t nb_cooks,
-             std::size_t time_replace_ingredient, std::size_t cooking_time);
+    Kitchens(std::size_t id, std::size_t nbCooks,
+             std::size_t timeReplaceIngredient, std::size_t cookingTime);
     ~Kitchens() = default;
 
     [[nodiscard]] std::size_t id() const;
-    [[nodiscard]] std::size_t nb_cooks() const;
-    [[nodiscard]] std::size_t time_replace_ingredient() const;
-    [[nodiscard]] std::size_t cooking_time() const;
+    [[nodiscard]] std::size_t nbCooks() const;
+    [[nodiscard]] std::size_t timeReplaceIngredient() const;
+    [[nodiscard]] std::size_t cookingTime() const;
     [[nodiscard]] const std::vector<Cook>& cooks() const;
     [[nodiscard]] const std::map<pizza::Ingredient, std::size_t>& ingredients()
         const;
@@ -35,12 +35,12 @@ class Kitchens {
 
   private:
     std::size_t _id;
-    std::size_t _nb_cooks;
-    std::size_t _time_replace_ingredient;
-    std::size_t _cooking_time;
+    std::size_t _nbCooks;
+    std::size_t _timeReplaceIngredient;
+    std::size_t _cookingTime;
     std::vector<Cook> _cooks;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
-    std::size_t working_time{0};
+    std::size_t workingTime{0};
 };
 
 }  // namespace plazza

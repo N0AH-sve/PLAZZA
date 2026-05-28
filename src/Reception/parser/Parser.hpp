@@ -14,12 +14,14 @@ struct order {
 
 class Parser {
   public:
-    static bool getNumber(const std::string& word);
-    static std::vector<order> getOrder(const std::vector<std::string>& words);
     explicit Parser(const std::string& cmd);
     ~Parser() = default;
+    [[nodiscard]] std::vector<order> getOrder() const;
 
   private:
+    static bool getNumber(const std::string& word);
+    static std::vector<order> setOrder(const std::vector<std::string>& words);
+
     std::vector<order> _order;
 };
 }  // namespace plazza::reception

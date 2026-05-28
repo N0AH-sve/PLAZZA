@@ -2,6 +2,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <map>
+#include <queue>
 #include <vector>
 
 #include "../Cooks/Cook.hpp"
@@ -34,14 +35,14 @@ class Kitchens {
   private:
     Stock _stock;
     std::mutex _mutex;
-    std::vector<Command> _commands;
+    std::queue<Command> _commands;
     std::condition_variable _cVariable;
     std::size_t _activePizzas{0};
     std::vector<std::thread> _threadsPool;
     bool _running{true};
     std::size_t _nbCooks;
     std::size_t _time_replace_ingredient;
-    std::size_t _cooking_time;
+    float _cooking_time;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
     std::size_t working_time{0};
 };

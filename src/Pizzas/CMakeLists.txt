@@ -4,6 +4,8 @@ add_library(Pizzas STATIC
         APizza.cpp
         APizza.hpp
         IPizza.hpp
+        PizzaFactory.cpp
+        PizzaFactory.hpp
 )
 
 target_include_directories(Pizzas PUBLIC .)

@@ -4,7 +4,7 @@
 
 namespace plazza::pizza {
 
-enum PizzaType { Regina = 1, Margarita = 2, Americana = 4, Fantasia = 8 };
+enum PizzaType {  = 1, Margarita = 2, Americana = 4, Fantasia = 8 };
 enum PizzaSize { S = 1, M = 2, L = 4, XL = 8, XXL = 16 };
 enum Ingredient {
     Dough,
@@ -29,6 +29,8 @@ class IPizza {
   public:
     IPizza() = default;
     virtual ~IPizza() = default;
+
+    std::vector<Ingredient> getIngredient() const;
 
   protected:
     PizzaType _pizzaType;

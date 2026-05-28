@@ -2,42 +2,78 @@
 
 #include "../Cooks/Cook.hpp"
 
-#include <cstddef>
-#include <map>
-#include <vector>
-
 namespace plazza {
 
-Kitchens::Kitchens(const std::size_t id, const std::size_t nbCooks,
-                   const std::size_t timeReplaceIngredient,
-                   const std::size_t cookingTime)
-    : _id(id),
-      _nbCooks(nbCooks),
-      _timeReplaceIngredient(timeReplaceIngredient),
-      _cookingTime(cookingTime) {
-    for (int i = 0; i < _nbCooks; ++i) {
-        Cook cook;
-        _cooks.push_back(cook);
+Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,
+                   const std::size_t time_replace_ingredient,
+                   const std::size_t cooking_time)
+    : _nbCooks(nb_cooks),
+      _time_replace_ingredient(time_replace_ingredient),
+      _cooking_time(cooking_time),
+      _stock(time_replace_ingredient) {
+    for (std::size_t i = 0; i < _nbCooks; ++i) {
+        _threadsPool.emplace_back(&Kitchens::threadFunction, this);
     }
-    _ingredients.insert({pizza::Ingredient::Dough, 5});
-    _ingredients.insert({pizza::Ingredient::Tomato, 5});
-    _ingredients.insert({pizza::Ingredient::Gruyere, 5});
-    _ingredients.insert({pizza::Ingredient::Ham, 5});
-    _ingredients.insert({pizza::Ingredient::Mushrooms, 5});
-    _ingredients.insert({pizza::Ingredient::Steak, 5});
-    _ingredients.insert({pizza::Ingredient::Eggplant, 5});
-    _ingredients.insert({pizza::Ingredient::Goat_cheese, 5});
-    _ingredients.insert({pizza::Ingredient::Giant_love, 5});
 }
 
-std::size_t Kitchens::id() const { return _id; }
-std::size_t Kitchens::nbCooks() const { return _nbCooks; }
-std::size_t Kitchens::timeReplaceIngredient() const {
-    return _timeReplaceIngredient;
+Kitchens::~Kitchens() {
+    {
+        std::unique_lock<std::mutex> lock(_mutex);
+        _running = false;
+    }
+    _cVariable.notify_all();
+    for (auto& t : _threadsPool) {
+        if (t.joinable()) {
+            t.join();
+        }
+    }
 }
-std::size_t Kitchens::cookingTime() const { return _cookingTime; }
-const std::vector<Cook>& Kitchens::cooks() const { return _cooks; }
-const std::map<pizza::Ingredient, std::size_t>& Kitchens::ingredients() const {
-    return _ingredients;
+
+void Kitchens::threadFunction() {
+    Cook cook;
+
+    while (_running) {
+        Command cmd;
+        {
+            std::unique_lock<std::mutex> lock(_mutex);
+            // _cVariable.wait(lock,
+            // [this] { return !_commands.empty() || !_running; });
+            if (!_running && _commands.empty()) {
+                return;
+            }
+            cmd = _commands.front();
+            _commands.pop();
+        }
+        // cook.makeAPizza(cmd, _cooking_time, _stock);
+        --_activePizzas;
+    }
 }
+
+bool Kitchens::addPizza(Command cmd) {
+    std::unique_lock<std::mutex> lock(_mutex);
+    if (_activePizzas >= 2 * _nbCooks) {
+        return false;
+    }
+    _commands.push(cmd);
+    ++_activePizzas;
+    _cVariable.notify_one();
+    return true;
+}
+
+bool Kitchens::canAccept() const { return _activePizzas < 2 * _nbCooks; }
+
+void Kitchens::runKitchen() {
+    for (auto& t : _threadsPool) {
+        if (t.joinable()) {
+            t.join();
+        }
+    }
+}
+
+std::size_t Kitchens::nb_cooks() const { return _nbCooks; }
+std::size_t Kitchens::time_replace_ingredient() const {
+    return _time_replace_ingredient;
+}
+std::size_t Kitchens::cooking_time() const { return _cooking_time; }
+
 }  // namespace plazza

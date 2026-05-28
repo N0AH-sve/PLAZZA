@@ -1,40 +1,49 @@
 #pragma once
+#include <condition_variable>
 #include <cstddef>
 #include <map>
 #include <vector>
 
 #include "../Cooks/Cook.hpp"
 #include "IPizza.hpp"
-#include "ThreadPool.hpp"
+#include "Stock.hpp"
 
 namespace plazza {
 
+struct Command {
+    pizza::PizzaSize size;
+    pizza::PizzaType type;
+};
+
 class Kitchens {
   public:
-    Kitchens(std::size_t id, std::size_t nbCooks,
-             std::size_t timeReplaceIngredient, std::size_t cookingTime);
-    ~Kitchens() = default;
+    Kitchens(std::size_t id, std::size_t nb_cooks,
+             std::size_t time_replace_ingredient, std::size_t cooking_time);
+    ~Kitchens();
 
     [[nodiscard]] std::size_t id() const;
-    [[nodiscard]] std::size_t nbCooks() const;
-    [[nodiscard]] std::size_t timeReplaceIngredient() const;
-    [[nodiscard]] std::size_t cookingTime() const;
-    [[nodiscard]] const std::vector<Cook>& cooks() const;
-    [[nodiscard]] const std::map<pizza::Ingredient, std::size_t>& ingredients() const;
+    [[nodiscard]] std::size_t nb_cooks() const;
+    [[nodiscard]] std::size_t time_replace_ingredient() const;
+    [[nodiscard]] std::size_t cooking_time() const;
 
-    void updateIngredients(std::map<pizza::Ingredient, std::size_t>& ingredients); // fonction qui est appelé par un cook, et qui lui permettra d'enlever tant d'ingrédients .
-    void putToWork(); // parser les cooks et en déclencher un
-    // TODO : rajouter une fonction qui nous permettra d'éxécuter styatus (pour que la réception fasse son choix de kitchen), et penser a y rajouter le log dans ce status, comme la reception n'appelle qu'une seule et unique fct
+    void threadFunction();
+    void runKitchen();
+    bool canAccept() const;
+    bool addPizza(Command cmd);
 
   private:
-    std::vector<ThreadPool> _threadpool;
-    std::size_t _id;
+    Stock _stock;
+    std::mutex _mutex;
+    std::vector<Command> _commands;
+    std::condition_variable _cVariable;
+    std::size_t _activePizzas{0};
+    std::vector<std::thread> _threadsPool;
+    bool _running{true};
     std::size_t _nbCooks;
-    std::size_t _timeReplaceIngredient;
-    std::size_t _cookingTime;
-    std::vector<Cook> _cooks;
+    std::size_t _time_replace_ingredient;
+    std::size_t _cooking_time;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
-    std::size_t workingTime{0};
+    std::size_t working_time{0};
 };
 
 }  // namespace plazza

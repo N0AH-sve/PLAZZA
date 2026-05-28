@@ -4,17 +4,15 @@
 
 namespace plazza {
 
-class Cook : public Kitchens {
-    public:
-    Cook();
-    ~Cook();
+class Cook {
+  public:
+    Cook() = default;
+    ~Cook() = default;
 
-    void makeAPizza(pizza::PizzaCoefficient &coefficient, pizza::Ingredient ingredient, pizza::PizzaType type, pizza::PizzaSize size); // ici on fera les pizza (donc on enleve des ingredients et on cree une pizza)
-    bool status(); // ici on renvoit si notre cooker est en train de cook ou non
-
-private:
-    std::size_t id;
+    void makeAPizza(pizza::PizzaCoefficient &coefficient,
+                    pizza::Ingredient ingredient, pizza::PizzaType type,
+                    pizza::PizzaSize size, std::size_t time);
+    // bool status();
 };
 
 }  // namespace plazza
-

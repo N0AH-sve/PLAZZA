@@ -20,24 +20,19 @@ constexpr auto SIZE_M = static_cast<plazza::pizza::PizzaSize>(2);
 constexpr auto SIZE_XXL = static_cast<plazza::pizza::PizzaSize>(16);
 }  // namespace
 
-TEST(ParserNumber, AcceptsValidQuantities) {
-    EXPECT_TRUE(Parser::getNumber("x1;"));
-    EXPECT_TRUE(Parser::getNumber("x2;"));
-    EXPECT_TRUE(Parser::getNumber("x42;"));
-}
-
 TEST(ParserNumber, RejectsInvalidQuantities) {
-    EXPECT_FALSE(Parser::getNumber("x0;"));
-    EXPECT_FALSE(Parser::getNumber("x;"));
-    EXPECT_FALSE(Parser::getNumber("1x;"));
-    EXPECT_FALSE(Parser::getNumber("x12"));
-    EXPECT_FALSE(Parser::getNumber("x1a2;"));
+    EXPECT_THROW(Parser("regina XXL x0;"), shared::exception::WrongCommand);
+    EXPECT_THROW(Parser("regina XXL x;"), shared::exception::WrongCommand);
+    EXPECT_THROW(Parser("regina XXL 1x;"), shared::exception::WrongCommand);
+    EXPECT_THROW(Parser("regina XXL x12"), shared::exception::WrongCommand);
+    EXPECT_THROW(Parser("regina XXL x1a2;"), shared::exception::WrongCommand);
 }
 
 TEST(ParserOrder, ParsesOneValidOrder) {
-    const std::vector<std::string> words = {"regina", "XXL", "x2;"};
+    const std::string word = "regina XXL x2;";
 
-    const auto orders = Parser::getOrder(words);
+    const auto parser = Parser(word);
+    const auto orders = parser.getOrder();
 
     ASSERT_EQ(orders.size(), 1U);
     EXPECT_EQ(orders[0].pizzaType, REGINA);
@@ -46,11 +41,11 @@ TEST(ParserOrder, ParsesOneValidOrder) {
 }
 
 TEST(ParserOrder, ParsesMultipleValidOrders) {
-    const std::vector<std::string> words = {"regina",    "XXL", "x2;",
-                                            "fantasia",  "M",   "x32;",
-                                            "margarita", "S",   "x111;"};
+    const std::string words =
+        "regina XXL x2; fantasia M    x32; margarita S   x111;";
 
-    const auto orders = Parser::getOrder(words);
+    const auto parser = Parser(words);
+    const auto orders = parser.getOrder();
 
     ASSERT_EQ(orders.size(), 3U);
 

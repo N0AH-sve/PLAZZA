@@ -32,7 +32,12 @@ class Kitchens {
     bool canAccept() const;
     bool addPizza(Command cmd);
 
+    void Start();
+    void toShutDown();
+
+
   private:
+    std::size_t _id;
     Stock _stock;
     std::mutex _mutex;
     std::queue<Command> _commands;
@@ -44,7 +49,11 @@ class Kitchens {
     std::size_t _time_replace_ingredient;
     float _cooking_time;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
-    std::size_t working_time{0};
+
+    std::thread _threadTimer;
+    std::time_t _start{0};
+    std::time_t _actualTime{0};
+    std::time_t _working_time{0};
 };
 
 }  // namespace plazza

@@ -43,10 +43,8 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        // rajouter la partie de communication avec la putain de reception qui
-        // nous envoie une new command
-        _messageQueue >> ;
         Command cmd;
+        // _messageQueue >> cmd
         {
             std::unique_lock<std::mutex> lock(_mutex);
             bool notified = _cVariable.wait_for(
@@ -70,9 +68,10 @@ void Kitchens::threadFunction() {
         cook.makeAPizza(cmd, _cooking_time, _stock);
         {
             std::unique_lock<std::mutex> lock(_mutex);
+            _messageQueue << cmd;
+
             --_activePizzas;
         }
-        // envoyer la commande en question a la reception
     }
 }
 

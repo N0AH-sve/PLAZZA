@@ -53,11 +53,6 @@ class Kitchens {
     std::size_t _time_replace_ingredient;
     float _cooking_time;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
-
-    std::thread _threadTimer;
-    std::time_t _start{0};
-    std::time_t _actualTime{0};
-    std::time_t _working_time{0};
 };
 
 }  // namespace plazza

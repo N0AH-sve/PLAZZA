@@ -8,7 +8,7 @@
 namespace plazza {
 
 
-void Cook::makeAPizza(const Command& cmd, float cooking_multiplier,
+void Cook::makeAPizza(const PizzaPacket& cmd, float cooking_multiplier,
                       Stock& stock) {
     // auto [ingredients, base_time] = PizzaFactory(cmd.type);
     while (!stock.hasIngredients(ingredients)) {

@@ -5,17 +5,17 @@
 
 #include "../Kitchens/Stock.hpp"
 #include "../Pizzas/IPizza.hpp"
+#include "../utils/MessageQueue/MessageQueue.hpp"
 
 namespace plazza {
 
-struct Command;
 
 class Cook {
   public:
     Cook() = default;
     ~Cook() = default;
 
-    void makeAPizza(const Command& cmd, float cooking_multiplier, Stock& stock);
+    void makeAPizza(const PizzaPacket& cmd, float cooking_multiplier, Stock& stock);
 };
 
 }  // namespace plazza

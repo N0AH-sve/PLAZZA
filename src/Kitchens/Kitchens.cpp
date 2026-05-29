@@ -10,11 +10,9 @@ namespace plazza {
 
 Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
                    const std::size_t time_replace_ingredient,
-                   const std::size_t cooking_time,
-                   MessageQueue& messageQueueReception)
+                   const std::size_t cooking_time)
     : _name(name),
       _stock(time_replace_ingredient),
-      _messageQueueReception(messageQueueReception),
       _messageQueueKitchen(_name),
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
@@ -43,20 +41,18 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        Command cmd;
-        // _messageQueueKitchen >> cmd;
+        PizzaPacket cmd;
+        _messageQueueKitchen >> cmd;
         {
             std::unique_lock<std::mutex> lock(_mutex);
             bool notified = _cVariable.wait_for(
                 lock, std::chrono::seconds(5),
                 [this] { return !_commands.empty() || !_running; });
-            if (!_running && _commands.empty()) {
-                return;
-            }
+
             if (!notified && _commands.empty() && _activePizzas == 0) {
                 _running = false;
                 _cVariable.notify_all();
-                break;
+                return;
             }
             if (!_commands.empty()) {
                 cmd = _commands.front();
@@ -68,13 +64,13 @@ void Kitchens::threadFunction() {
         cook.makeAPizza(cmd, _cooking_time, _stock);
         {
             std::unique_lock<std::mutex> lock(_mutex);
-            _messageQueueReception << cmd;
+            _messageQueueKitchen << cmd;
             --_activePizzas;
         }
     }
 }
 
-bool Kitchens::addPizza(Command cmd) {
+bool Kitchens::addPizza(PizzaPacket cmd) {
     std::unique_lock<std::mutex> lock(_mutex);
     if (_activePizzas >= 2 * _nbCooks) {
         return false;
@@ -101,7 +97,6 @@ std::size_t Kitchens::nb_cooks() const { return _nbCooks; }
 std::size_t Kitchens::time_replace_ingredient() const {
     return _time_replace_ingredient;
 }
-MessageQueue Kitchens::getMessageQueue() { return _messageQueueKitchen; }
 std::size_t Kitchens::cooking_time() const { return _cooking_time; }
 
 }  // namespace plazza

@@ -12,16 +12,12 @@
 
 namespace plazza {
 
-struct Command {
-    pizza::PizzaSize size;
-    pizza::PizzaType type;
-};
+
 
 class Kitchens {
   public:
     Kitchens(const std::string& name, std::size_t nb_cooks,
-             std::size_t time_replace_ingredient, std::size_t cooking_time,
-             MessageQueue& messageQueueReception);
+             std::size_t time_replace_ingredient, std::size_t cooking_time);
     ~Kitchens();
 
     [[nodiscard]] std::size_t id() const;
@@ -32,7 +28,7 @@ class Kitchens {
     void threadFunction();
     void runKitchen();
     [[nodiscard]] bool canAccept() const;
-    bool addPizza(Command cmd);
+    bool addPizza(PizzaPacket cmd);
 
     void Start();
     void toShutDown();
@@ -42,9 +38,8 @@ class Kitchens {
     std::string _name;
     Stock _stock;
     MessageQueue _messageQueueKitchen;
-    MessageQueue& _messageQueueReception;
     std::mutex _mutex;
-    std::queue<Command> _commands;
+    std::queue<PizzaPacket> _commands;
     std::condition_variable _cVariable;
     std::size_t _activePizzas{0};
     std::vector<std::thread> _threadsPool;

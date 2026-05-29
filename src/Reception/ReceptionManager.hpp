@@ -1,19 +1,18 @@
 #pragma once
-#include <sys/types.h>
-
 #include <../utils/ErrorHandling/ErrorHandling.hpp>
 #include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include "../Process/Process.hpp"
 #include "../utils/MessageQueue/MessageQueue.hpp"
 #include "Parser.hpp"
 
 namespace plazza::reception {
 
 struct kitchenHandle {
-    pid_t pid;
+    Process process;
     MessageQueue messageQueue;
     std::size_t nbActiveOrder;
 };
@@ -25,7 +24,6 @@ class ReceptionManager {
 
   public:
     explicit ReceptionManager(const utils::programArgv& prgArgv);
-    ~ReceptionManager();
 
     void run();
 

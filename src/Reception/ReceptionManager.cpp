@@ -1,13 +1,10 @@
 
 #include "ReceptionManager.hpp"
 
-#include <stdlib.h>
-#include <sys/types.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
-#include <cerrno>
 #include <cstddef>
+#include <cstdlib>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -15,6 +12,7 @@
 #include <vector>
 
 #include "../Kitchens/Kitchens.hpp"
+#include "../Process/Process.hpp"
 #include "../parser/Parser.hpp"
 #include "../shared/exception/AException.hpp"
 #include "../utils/CheckEntry/CheckEntry.hpp"
@@ -26,12 +24,6 @@ namespace plazza::reception {
 ReceptionManager::ReceptionManager(const utils::programArgv& prgArgv)
     : _prgArgv(prgArgv), _nextKitchen(0) {}
 
-ReceptionManager::~ReceptionManager() {
-    for (auto& kitchen : _kitchens) {
-        kitchen.messageQueue.unlink();
-    }
-}
-
 bool ReceptionManager::checkIfOrder(const std::string& str) {
     return str != "status";
 }
@@ -39,19 +31,17 @@ bool ReceptionManager::checkIfOrder(const std::string& str) {
 void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
     _nextKitchen++;
-    const pid_t pid = fork();  // TODO: encapsulate that shit with a throw if
-                               // that fail to create a fork (pid < 0)
-
-    if (pid == 0) {
-        const Kitchens kitchen(nameMsgQueue, _prgArgv.nbCook,
-                               _prgArgv.cookingTime, _prgArgv.multiplier);
+    auto msgQueue = MessageQueue(nameMsgQueue);
+    Process process([nameMsgQueue, prgArgv = _prgArgv] {
+        const Kitchens kitchen(nameMsgQueue, prgArgv.nbCook,
+                               prgArgv.cookingTime, prgArgv.multiplier);
         kitchen.run();
         _exit(0);
-    }
-    if (pid > 0) {
-        auto msgQueue = MessageQueue(nameMsgQueue);
-        _kitchens.push_back({pid, std::move(msgQueue), 0});
-    }
+    });
+    process.start();
+    _kitchens.push_back({.process = std::move(process),
+                         .messageQueue = std::move(msgQueue),
+                         .nbActiveOrder = 0});
 }
 
 std::optional<std::size_t> ReceptionManager::getIdxOfKitchen() const {
@@ -93,16 +83,12 @@ void ReceptionManager::sendOrder(const order& cmd) {
 
 void ReceptionManager::checkKitchensStatus() {
     for (auto it = _kitchens.begin(); it != _kitchens.end();) {
-        int status = 0;
-        const pid_t pid = waitpid(it->pid, &status,
-                                  WNOHANG);  // TODO: encapsulate this shit
-        if (pid == 0) {
+        if (it->process.isRunning()) {
             ++it;
-        } else if (it->pid == pid) {
-            std::cout << "kitchen process exited with pid " << pid << std::endl;
-            it = _kitchens.erase(it);
         } else {
-            ++it;
+            std::cout << "kitchen process exited with pid "
+                      << it->process.getPid() << std::endl;
+            it = _kitchens.erase(it);
         }
     }
 }

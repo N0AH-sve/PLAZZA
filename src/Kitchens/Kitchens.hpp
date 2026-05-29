@@ -9,6 +9,8 @@
 
 namespace plazza {
 
+static constexpr std::string nameReceptionQueue = "/reception";
+
 class Kitchens {
   public:
     Kitchens(std::string name, std::size_t nbCooks,

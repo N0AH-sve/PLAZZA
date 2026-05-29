@@ -3,11 +3,13 @@
 
 #include <string>
 
+#include "../../Pizzas/IPizza.hpp"
+
 namespace plazza {
 
 struct PizzaPacket {
-    int type;
-    int size;
+    pizza::PizzaType type;
+    pizza::PizzaSize size;
 };
 
 class MessageQueue {

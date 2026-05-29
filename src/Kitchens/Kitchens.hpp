@@ -5,10 +5,10 @@
 #include <queue>
 #include <vector>
 
+#include "../../utils/MessageQueue/MessageQueue.hpp"
 #include "../Cooks/Cook.hpp"
 #include "IPizza.hpp"
 #include "Stock.hpp"
-#include "../../utils/MessageQueue/MessageQueue.hpp"
 
 namespace plazza {
 
@@ -20,7 +20,8 @@ struct Command {
 class Kitchens {
   public:
     Kitchens(std::size_t id, std::size_t nb_cooks,
-             std::size_t time_replace_ingredient, std::size_t cooking_time);
+             std::size_t time_replace_ingredient, std::size_t cooking_time,
+             MessageQueue& messageQueueReception);
     ~Kitchens();
 
     [[nodiscard]] std::size_t id() const;
@@ -37,12 +38,11 @@ class Kitchens {
     void toShutDown();
     [[nodiscard]] MessageQueue getMessageQueue();
 
-
   private:
-
     std::size_t _id;
     Stock _stock;
-    MessageQueue _messageQueue;
+    MessageQueue _messageQueueKitchen;
+    MessageQueue& _messageQueueReception;
     std::mutex _mutex;
     std::queue<Command> _commands;
     std::condition_variable _cVariable;

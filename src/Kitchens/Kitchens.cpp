@@ -10,17 +10,17 @@ namespace plazza {
 
 Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,
                    const std::size_t time_replace_ingredient,
-                   const std::size_t cooking_time)
+                   const std::size_t cooking_time,
+                   MessageQueue& messageQueueReception)
     : _id(id),
       _stock(time_replace_ingredient),
-      _messageQueue(nullptr),
+      _messageQueueReception(messageQueueReception),
+      _messageQueueKitchen(std::to_string(id)),
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time)
 
 {
-    const MessageQueue mQueue(std::to_string(id));
-    _messageQueue = mQueue;
     for (std::size_t i = 0; i < _nbCooks; ++i) {
         _threadsPool.emplace_back(&Kitchens::threadFunction, this);
     }
@@ -44,7 +44,7 @@ void Kitchens::threadFunction() {
 
     while (_running) {
         Command cmd;
-        // _messageQueue >> cmd
+        // _messageQueueKitchen >> cmd;
         {
             std::unique_lock<std::mutex> lock(_mutex);
             bool notified = _cVariable.wait_for(
@@ -68,8 +68,7 @@ void Kitchens::threadFunction() {
         cook.makeAPizza(cmd, _cooking_time, _stock);
         {
             std::unique_lock<std::mutex> lock(_mutex);
-            _messageQueue << cmd;
-
+            _messageQueueReception << cmd;
             --_activePizzas;
         }
     }

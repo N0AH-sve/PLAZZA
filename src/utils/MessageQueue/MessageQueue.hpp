@@ -11,14 +11,21 @@ struct PizzaPacket {
 };
 
 class MessageQueue {
-  public:
+public:
     explicit MessageQueue(const std::string &name);
     ~MessageQueue();
+
+    MessageQueue(const MessageQueue &) = delete;
+    MessageQueue &operator=(const MessageQueue &) = delete;
+    MessageQueue(MessageQueue &&other) noexcept;
+    MessageQueue &operator=(MessageQueue &&other) noexcept;
 
     MessageQueue &operator<<(const PizzaPacket &msg);
     MessageQueue &operator>>(PizzaPacket &msg);
 
-  private:
+    void unlink() const;
+
+private:
     mqd_t _mqd;
     std::string _name;
 };

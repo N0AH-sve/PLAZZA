@@ -1,6 +1,7 @@
 #pragma once
 #include <mqueue.h>
 
+#include <cstddef>
 #include <string>
 
 #include "../../Pizzas/IPizza.hpp"
@@ -10,6 +11,7 @@ namespace plazza {
 struct PizzaPacket {
     pizza::PizzaType type;
     pizza::PizzaSize size;
+    std::size_t kitchenName;
 };
 
 class MessageQueue {
@@ -26,6 +28,7 @@ class MessageQueue {
     MessageQueue &operator>>(PizzaPacket &msg);
 
     void unlink() const;
+    [[nodiscard]] int getFd() const;
 
   private:
     mqd_t _mqd;

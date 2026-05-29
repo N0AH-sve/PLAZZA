@@ -20,16 +20,21 @@
 #include "../utils/CheckEntry/CheckEntry.hpp"
 #include "../utils/ErrorHandling/ErrorHandling.hpp"
 #include "../utils/MessageQueue/MessageQueue.hpp"
+#include "TimoutException.hpp"
+#include "WrongCommand.hpp"
 
 namespace plazza::reception {
 
 ReceptionManager::ReceptionManager(const utils::programArgv& prgArgv)
-    : _prgArgv(prgArgv), _nextKitchen(0) {}
+    : _prgArgv(prgArgv),
+      _nextKitchen(0),
+      _receptionQueue(MessageQueue(nameReceptionQueue)) {}
 
 ReceptionManager::~ReceptionManager() {
     for (auto& kitchen : _kitchens) {
         kitchen.messageQueue.unlink();
     }
+    _receptionQueue.unlink();
 }
 
 bool ReceptionManager::checkIfOrder(const std::string& str) {
@@ -50,7 +55,7 @@ void ReceptionManager::createKitchens() {
     }
     if (pid > 0) {
         auto msgQueue = MessageQueue(nameMsgQueue);
-        _kitchens.push_back({pid, std::move(msgQueue), 0});
+        _kitchens.push_back({pid, std::move(msgQueue), 0, _nextKitchen});
     }
 }
 
@@ -72,7 +77,9 @@ std::optional<std::size_t> ReceptionManager::getIdxOfKitchen() const {
     return lowestKitchen.second;
 }
 
-void ReceptionManager::sendOrder(const order& cmd) {
+void ReceptionManager::sendOrder(
+    const order& cmd) {  // TODO: check que j'envoie bien une pizza par une
+                         // pizza au kitchen et pass en envoyer trop
     auto idx = getIdxOfKitchen();
     if (_kitchens.empty() || !idx) {
         try {
@@ -82,12 +89,14 @@ void ReceptionManager::sendOrder(const order& cmd) {
         }
         idx = getIdxOfKitchen();
     }
+    if (!idx.has_value()) {
+        std::cout << "Error while creating kitchens" << std::endl;
+        throw shared::exception::WrongCommand("Error while creating kitchens");
+    }
     kitchenHandle& kitchen = _kitchens.at(idx.value());
 
     const auto packet = PizzaPacket{cmd.pizzaType, cmd.pizzaSize};
-    for (int i = 0; i < cmd.quantity; ++i) {
-        kitchen.messageQueue << packet;
-    }
+    kitchen.messageQueue << packet;
     kitchen.nbActiveOrder += cmd.quantity;
 }
 
@@ -107,19 +116,40 @@ void ReceptionManager::checkKitchensStatus() {
     }
 }
 
+void ReceptionManager::updateKitchens(const std::size_t kitchenId) {
+    for (auto& kitchen : _kitchens) {
+        if (kitchen.kitchenId == kitchenId) {
+            kitchen.nbActiveOrder--;
+            std::cout << "COUCOU " << kitchenId << " : "
+                      << kitchen.nbActiveOrder << std::endl;
+            return;
+        }
+    }
+}
+
 // void ReceptionManager::statusCmd(){}
 
 void ReceptionManager::run() {
-    auto checkEntry = utils::CheckEntry(STDIN_FILENO);
+    auto checkEntryCin = utils::CheckEntry(STDIN_FILENO);
+    auto checkEntryReception = utils::CheckEntry(_receptionQueue.getFd());
     while (true) {
         checkKitchensStatus();
-        if (!checkEntry.run()) {
+        if (checkEntryReception.run()) {
+            PizzaPacket packet{};
+            try {
+                _receptionQueue >> packet;
+            } catch (shared::exception::TimeoutException&) {
+                continue;
+            }
+            updateKitchens(packet.kitchenName);
+        }
+        if (!checkEntryCin.run()) {
             continue;
         }
         try {
             std::string str;
             if (!std::getline(std::cin, str)) {
-                return;
+                break;
             }
 
             if (str != "status") {

@@ -7,3 +7,6 @@ add_library(Reception STATIC
         ReceptionManager.hpp)
 
 target_include_directories(Reception PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/parser ${CMAKE_CURRENT_SOURCE_DIR}/../shared/exception ${CMAKE_CURRENT_SOURCE_DIR}/../Pizzas)
+
+target_link_libraries(Reception PUBLIC Kitchens)
+

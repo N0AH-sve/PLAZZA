@@ -3,4 +3,4 @@ add_library(Kitchens STATIC
 )
 
 target_include_directories(Kitchens PUBLIC .)
-target_link_libraries(Kitchens PUBLIC Pizzas)
+target_link_libraries(Kitchens PUBLIC Pizzas Cooks)

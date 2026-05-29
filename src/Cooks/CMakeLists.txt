@@ -4,4 +4,4 @@ add_library(Cooks STATIC
 )
 
 target_include_directories(Cooks PUBLIC .)
-target_link_libraries(Cooks PUBLIC Kitchens)
+target_link_libraries(Cooks PUBLIC Pizzas)

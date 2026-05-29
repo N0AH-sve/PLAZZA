@@ -8,10 +8,10 @@
 
 namespace plazza::utils {
 
-bool isUnsignedFloat(const std::string& str, float* flt) {
+bool isUnsignedDouble(const std::string& str, double* flt) {
     try {
         std::size_t idx = 0;
-        *flt = std::stof(str, &idx);
+        *flt = std::stod(str, &idx);
         return idx == str.length() && *flt >= 0.0F;
     } catch (...) {
         return false;
@@ -41,7 +41,7 @@ std::optional<programArgv> ErrorHandling::check_argument(const int argc,
         *std::next(argv, 1), *std::next(argv, 2), *std::next(argv, 3)};
 
     prgArgv = {0.0F, 0, 0};
-    if (!isUnsignedFloat(av.at(0), &prgArgv->multiplier) ||
+    if (!isUnsignedDouble(av.at(0), &prgArgv->multiplier) ||
         !isUnsignedInt(av.at(1), &prgArgv->nbCook) ||
         !isUnsignedInt(av.at(2), &prgArgv->cookingTime)) {
         return std::nullopt;

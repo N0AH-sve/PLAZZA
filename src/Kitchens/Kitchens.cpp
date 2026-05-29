@@ -42,7 +42,9 @@ void Kitchens::threadFunction() {
 
     while (_running) {
         PizzaPacket cmd;
+        // try catch {
         _messageQueueKitchen >> cmd;
+        //    }
         {
             std::unique_lock<std::mutex> lock(_mutex);
             bool notified = _cVariable.wait_for(
@@ -80,8 +82,6 @@ bool Kitchens::addPizza(PizzaPacket cmd) {
     _cVariable.notify_one();
     return true;
 }
-
-std::size_t Kitchens::id() const { return _id; }
 
 bool Kitchens::canAccept() const { return _activePizzas < 2 * _nbCooks; }
 

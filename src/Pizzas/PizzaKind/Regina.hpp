@@ -1,7 +1,7 @@
 #pragma once
 #include "../APizza.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::regina {
 
 class Regina : public APizza {
   public:
@@ -9,4 +9,4 @@ class Regina : public APizza {
     explicit Regina(PizzaSize pizzaSize);
 };
 
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::regina

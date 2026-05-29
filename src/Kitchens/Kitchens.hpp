@@ -6,13 +6,10 @@
 #include <vector>
 
 #include "../../utils/MessageQueue/MessageQueue.hpp"
-#include "../Cooks/Cook.hpp"
 #include "IPizza.hpp"
 #include "Stock.hpp"
 
 namespace plazza {
-
-
 
 class Kitchens {
   public:

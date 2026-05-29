@@ -1,23 +1,27 @@
 #pragma once
+
+#include <functional>
 #include <map>
 #include <memory>
+#include <string>
+#include <string_view>
 
 #include "IPizza.hpp"
+
 namespace plazza {
 
-
 class PizzaFactory {
-public:
+  public:
     PizzaFactory();
-    [[nodiscard]] std::unique_ptr<pizza::IPizza> create(const std::string &name) const {
-        if (_creators.contains(name)) {
-            return _creators.at(name);
-        }
-        return nullptr;
-    }
 
-private:
-    std::map<std::string, pizza::IPizza> _creators;
+    [[nodiscard]] std::unique_ptr<pizza::IPizza> create(
+        std::string_view name, pizza::PizzaSize size) const;
+
+  private:
+    using CreatorFunc =
+        std::function<std::unique_ptr<pizza::IPizza>(pizza::PizzaSize)>;
+
+    std::map<std::string, CreatorFunc> _creators;
 };
-}  // namespace plazza
 
+}  // namespace plazza

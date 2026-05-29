@@ -3,7 +3,7 @@
 
 #include "../APizza.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::margarita {
 
 class Margarita : public APizza {
   public:
@@ -11,4 +11,4 @@ class Margarita : public APizza {
     explicit Margarita(PizzaSize pizzaSize);
 };
 
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::margarita

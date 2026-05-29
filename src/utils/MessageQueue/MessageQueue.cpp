@@ -1,18 +1,18 @@
-//
-// Created by noah on 21/05/2026.
-//
-
 #include "MessageQueue.hpp"
 
+#include <fcntl.h>
 #include <mqueue.h>
+#include <sys/types.h>
 
 #include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace plazza {
 
 MessageQueue::MessageQueue(const std::string &name) : _name(name) {
-    mqd_t mqd;
-    struct mq_attr attr;
+    mqd_t mqd = 0;
+    mq_attr attr{};
     attr.mq_flags = 0;
     attr.mq_maxmsg = 10;
     attr.mq_msgsize = sizeof(PizzaPacket);
@@ -30,8 +30,8 @@ MessageQueue::MessageQueue(const std::string &name) : _name(name) {
 }
 
 MessageQueue &MessageQueue::operator<<(const PizzaPacket &msg) {
-    if (mq_send(_mqd, reinterpret_cast<const char *>(&msg),
-                sizeof(PizzaPacket), 0) == -1) {
+    if (mq_send(_mqd, reinterpret_cast<const char *>(&msg), sizeof(PizzaPacket),
+                0) == -1) {
         throw std::runtime_error("error in  mq_send");
     }
     return *this;
@@ -49,9 +49,31 @@ MessageQueue &MessageQueue::operator>>(PizzaPacket &msg) {
     return *this;
 }
 
+void MessageQueue::unlink() const { mq_unlink(_name.c_str()); }
+
 MessageQueue::~MessageQueue() {
-    mq_close(_mqd);
-    mq_unlink(_name.c_str());
+    if (_mqd != -1) {
+        mq_close(_mqd);
+    }
+}
+
+MessageQueue::MessageQueue(MessageQueue &&other) noexcept
+    : _mqd(other._mqd), _name(std::move(other._name)) {
+    other._mqd = -1;
+}
+
+MessageQueue &MessageQueue::operator=(MessageQueue &&other) noexcept {
+    if (this != &other) {
+        if (_mqd != -1) {
+            mq_close(_mqd);
+        }
+
+        _mqd = other._mqd;
+        _name = std::move(other._name);
+
+        other._mqd = -1;
+    }
+    return *this;
 }
 
 }  // namespace plazza

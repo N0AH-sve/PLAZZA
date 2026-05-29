@@ -8,6 +8,7 @@
 #include "../Cooks/Cook.hpp"
 #include "IPizza.hpp"
 #include "Stock.hpp"
+#include "../../utils/MessageQueue/MessageQueue.hpp"
 
 namespace plazza {
 
@@ -29,16 +30,19 @@ class Kitchens {
 
     void threadFunction();
     void runKitchen();
-    bool canAccept() const;
+    [[nodiscard]] bool canAccept() const;
     bool addPizza(Command cmd);
 
     void Start();
     void toShutDown();
+    [[nodiscard]] MessageQueue getMessageQueue();
 
 
   private:
+
     std::size_t _id;
     Stock _stock;
+    MessageQueue _messageQueue;
     std::mutex _mutex;
     std::queue<Command> _commands;
     std::condition_variable _cVariable;

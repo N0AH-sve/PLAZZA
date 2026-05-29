@@ -18,9 +18,6 @@ void Cook::makeAPizza(const Command& cmd, float cooking_multiplier,
     auto cook_time =
         static_cast<std::size_t>(base_time * 1000 * cooking_multiplier);
     std::this_thread::sleep_for(std::chrono::milliseconds(cook_time));
-
-    std::cout << "[Cook] Pizza prête : type=" << cmd.type
-              << " size=" << cmd.size << std::endl;
 }
 
 }  // namespace plazza

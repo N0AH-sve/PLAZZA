@@ -18,11 +18,7 @@ Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time)
 
-{
-    for (std::size_t i = 0; i < _nbCooks; ++i) {
-        _threadsPool.emplace_back(&Kitchens::threadFunction, this);
-    }
-}
+{}
 
 Kitchens::~Kitchens() {
     {
@@ -41,22 +37,9 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        PizzaPacket cmd;
-        try {
-            _messageQueueKitchen >> cmd;
-        } catch ([[maybe_unused]] std::exception& e) {
-            return;
-        }
         {
             std::unique_lock<std::mutex> lock(_mutex);
-            const bool notified = _cVariable.wait_for(
-                lock, std::chrono::seconds(5),
-                [this] { return !_commands.empty() || !_running; });
-            if (!notified && _commands.empty() && _activePizzas == 0) {
-                _running = false;
-                _cVariable.notify_all();
-                return;
-            }
+
             if (!_commands.empty()) {
                 cmd = _commands.front();
                 _commands.pop();
@@ -69,13 +52,14 @@ void Kitchens::threadFunction() {
             std::unique_lock<std::mutex> lock(_mutex);
             _messageQueueKitchen << cmd;
             --_activePizzas;
+            // rajouter le booleen chrono
         }
     }
 }
 
 bool Kitchens::addPizza(const PizzaPacket cmd) {
     std::unique_lock<std::mutex> lock(_mutex);
-    if (_activePizzas >= 2 * _nbCooks) {
+    if (!canAccept()) {
         return false;
     }
     _commands.push(cmd);
@@ -87,6 +71,20 @@ bool Kitchens::addPizza(const PizzaPacket cmd) {
 bool Kitchens::canAccept() const { return _activePizzas < 2 * _nbCooks; }
 
 void Kitchens::runKitchen() {
+    for (std::size_t i = 0; i < _nbCooks; ++i) {
+        _threadsPool.emplace_back( [this] {
+            threadFunction();
+        });
+    }
+    while (true) {
+        PizzaPacket cmd;
+        try {
+            _messageQueueKitchen >> cmd;
+        } catch ([[maybe_unused]] std::exception& e) {
+            break;
+        }
+
+    }
     for (auto& t : _threadsPool) {
         if (t.joinable()) {
             t.join();

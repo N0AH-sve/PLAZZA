@@ -37,8 +37,8 @@ bool ReceptionManager::checkIfOrder(const std::string& str) {
 }
 
 void ReceptionManager::createKitchens() {
-    const std::string nameMsgQueue =
-        "/kitchen_" + std::to_string(_kitchens.size());
+    const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
+    _nextKitchen++;
     const pid_t pid = fork();  // TODO: encapsulate that shit with a throw if
                                // that fail to create a fork (pid < 0)
 
@@ -110,7 +110,7 @@ void ReceptionManager::checkKitchensStatus() {
 // void ReceptionManager::statusCmd(){}
 
 void ReceptionManager::run() {
-    auto checkEntry = utils::CheckEntry();
+    auto checkEntry = utils::CheckEntry(STDIN_FILENO);
     while (true) {
         checkKitchensStatus();
         if (!checkEntry.run()) {
@@ -131,7 +131,7 @@ void ReceptionManager::run() {
             } else {
                 std::cout << "coucou" << std::endl;
             }
-        } catch (shared::exception::AException& e) {
+        } catch (shared::exception::AException&) {
             std::cout << "S := TYPE SIZE NUMBER [; TYPE SIZE NUMBER]* \n"
                          "example: regina XXL x2; fantasia M x3; margarita S x1"
                       << std::endl;

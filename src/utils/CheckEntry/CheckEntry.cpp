@@ -9,8 +9,8 @@
 
 namespace plazza::utils {
 
-CheckEntry::CheckEntry() {
-    _pfd.fd = STDIN_FILENO;
+CheckEntry::CheckEntry(const int fd) {
+    _pfd.fd = fd;
     _pfd.events = POLLIN;
 }
 

@@ -4,7 +4,7 @@
 namespace plazza::utils {
 class CheckEntry {
   public:
-    CheckEntry();
+    explicit CheckEntry(int fd);
     ~CheckEntry() = default;
     bool run();
 

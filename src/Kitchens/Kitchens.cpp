@@ -42,15 +42,16 @@ void Kitchens::threadFunction() {
 
     while (_running) {
         PizzaPacket cmd;
-        // try catch {
-        _messageQueueKitchen >> cmd;
-        //    }
+        try {
+            _messageQueueKitchen >> cmd;
+        } catch ([[maybe_unused]] std::exception& e) {
+            return;
+        }
         {
             std::unique_lock<std::mutex> lock(_mutex);
-            bool notified = _cVariable.wait_for(
+            const bool notified = _cVariable.wait_for(
                 lock, std::chrono::seconds(5),
                 [this] { return !_commands.empty() || !_running; });
-
             if (!notified && _commands.empty() && _activePizzas == 0) {
                 _running = false;
                 _cVariable.notify_all();
@@ -72,7 +73,7 @@ void Kitchens::threadFunction() {
     }
 }
 
-bool Kitchens::addPizza(PizzaPacket cmd) {
+bool Kitchens::addPizza(const PizzaPacket cmd) {
     std::unique_lock<std::mutex> lock(_mutex);
     if (_activePizzas >= 2 * _nbCooks) {
         return false;

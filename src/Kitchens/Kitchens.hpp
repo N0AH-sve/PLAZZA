@@ -17,7 +17,6 @@ class Kitchens {
              std::size_t time_replace_ingredient, std::size_t cooking_time);
     ~Kitchens();
 
-    [[nodiscard]] std::size_t id() const;
     [[nodiscard]] std::size_t nb_cooks() const;
     [[nodiscard]] std::size_t time_replace_ingredient() const;
     [[nodiscard]] std::size_t cooking_time() const;
@@ -27,9 +26,6 @@ class Kitchens {
     [[nodiscard]] bool canAccept() const;
     bool addPizza(PizzaPacket cmd);
 
-    void Start();
-    void toShutDown();
-    [[nodiscard]] MessageQueue getMessageQueue();
 
   private:
     std::string _name;

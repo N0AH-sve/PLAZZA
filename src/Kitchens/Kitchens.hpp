@@ -19,7 +19,7 @@ struct Command {
 
 class Kitchens {
   public:
-    Kitchens(std::size_t id, std::size_t nb_cooks,
+    Kitchens(const std::string& name, std::size_t nb_cooks,
              std::size_t time_replace_ingredient, std::size_t cooking_time,
              MessageQueue& messageQueueReception);
     ~Kitchens();
@@ -39,7 +39,7 @@ class Kitchens {
     [[nodiscard]] MessageQueue getMessageQueue();
 
   private:
-    std::size_t _id;
+    std::string _name;
     Stock _stock;
     MessageQueue _messageQueueKitchen;
     MessageQueue& _messageQueueReception;

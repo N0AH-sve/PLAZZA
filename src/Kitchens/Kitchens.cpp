@@ -8,14 +8,14 @@
 
 namespace plazza {
 
-Kitchens::Kitchens(const std::size_t id, const std::size_t nb_cooks,
+Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
                    const std::size_t time_replace_ingredient,
                    const std::size_t cooking_time,
                    MessageQueue& messageQueueReception)
-    : _id(id),
+    : _name(name),
       _stock(time_replace_ingredient),
       _messageQueueReception(messageQueueReception),
-      _messageQueueKitchen(std::to_string(id)),
+      _messageQueueKitchen(_name),
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time)
@@ -101,7 +101,7 @@ std::size_t Kitchens::nb_cooks() const { return _nbCooks; }
 std::size_t Kitchens::time_replace_ingredient() const {
     return _time_replace_ingredient;
 }
-MessageQueue Kitchens::getMessageQueue() { return _messageQueue; }
+MessageQueue Kitchens::getMessageQueue() { return _messageQueueKitchen; }
 std::size_t Kitchens::cooking_time() const { return _cooking_time; }
 
 }  // namespace plazza

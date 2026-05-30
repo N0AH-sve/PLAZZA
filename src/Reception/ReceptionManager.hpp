@@ -34,7 +34,6 @@ class ReceptionManager {
     void run();
 
   private:
-    static bool checkIfOrder(const std::string& str);
     void sendOrder(const order& cmd);
     void checkKitchensStatus();
     void updateKitchens(size_t kitchenId);

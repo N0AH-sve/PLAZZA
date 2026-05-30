@@ -25,6 +25,16 @@
 
 namespace plazza::reception {
 
+std::string trim(const std::string& str) {
+    static constexpr std::string WHITESPACE = " \n\r\t\f\v";
+    const size_t start = str.find_first_not_of(WHITESPACE);
+    if (start == std::string::npos) {
+        return "";
+    }
+    const size_t end = str.find_last_not_of(WHITESPACE);
+    return str.substr(start, end - start + 1);
+}
+
 ReceptionManager::ReceptionManager(const utils::programArgv& prgArgv)
     : _prgArgv(prgArgv),
       _nextKitchen(0),
@@ -35,10 +45,6 @@ ReceptionManager::~ReceptionManager() {
         kitchen.messageQueue.unlink();
     }
     _receptionQueue.unlink();
-}
-
-bool ReceptionManager::checkIfOrder(const std::string& str) {
-    return str != "status";
 }
 
 void ReceptionManager::createKitchens() {
@@ -121,8 +127,9 @@ void ReceptionManager::updateKitchens(const std::size_t kitchenId) {
     for (auto& kitchen : _kitchens) {
         if (kitchen.kitchenId == kitchenId) {
             kitchen.nbActiveOrder--;
-            std::cout << "COUCOU " << kitchenId << " : "
-                      << kitchen.nbActiveOrder << std::endl;
+            std::cout << "kitchen " << kitchenId << " : "
+                      << kitchen.nbActiveOrder
+                      << std::endl;  // TODO : remove this after finish
             return;
         }
     }
@@ -148,10 +155,11 @@ void ReceptionManager::run() {
             continue;
         }
         try {
-            std::string str;
-            if (!std::getline(std::cin, str)) {
+            std::string rawStr;
+            if (!std::getline(std::cin, rawStr)) {
                 break;
             }
+            const std::string str = trim(rawStr);
 
             if (str != "status") {
                 auto parser = Parser(str);
@@ -160,7 +168,9 @@ void ReceptionManager::run() {
                     sendOrder(cmd);
                 }
             } else {
-                std::cout << "coucou" << std::endl;
+                std::cout << "coucou"
+                          << std::endl;  // TODO : replace with the real command
+                                         // thanks to thomas the goat
             }
         } catch (shared::exception::AException&) {
             std::cout << "S := TYPE SIZE NUMBER [; TYPE SIZE NUMBER]* \n"

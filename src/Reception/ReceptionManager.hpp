@@ -1,12 +1,11 @@
 #pragma once
-#include <sys/types.h>
-
 #include <../utils/ErrorHandling/ErrorHandling.hpp>
 #include <cstddef>
 #include <optional>
 #include <string>
 #include <vector>
 
+#include "../Process/Process.hpp"
 #include "../utils/MessageQueue/MessageQueue.hpp"
 #include "Parser.hpp"
 
@@ -15,7 +14,7 @@ namespace plazza::reception {
 static constexpr std::string nameReceptionQueue = "/reception";
 
 struct kitchenHandle {
-    pid_t pid;
+    Process process;
     MessageQueue messageQueue;
     std::size_t nbActiveOrder;
     std::size_t kitchenId;
@@ -39,5 +38,6 @@ class ReceptionManager {
     void updateKitchens(size_t kitchenId);
     void createKitchens();
     [[nodiscard]] std::optional<std::size_t> getIdxOfKitchen() const;
+    static bool checkIfOrder(const std::string& str);
 };
 }  // namespace plazza::reception

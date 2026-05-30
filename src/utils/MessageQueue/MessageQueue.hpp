@@ -11,7 +11,7 @@ namespace plazza {
 struct PizzaPacket {
     pizza::PizzaType type;
     pizza::PizzaSize size;
-    std::size_t kitchenName;
+    std::size_t kitchenId;
 };
 
 class MessageQueue {

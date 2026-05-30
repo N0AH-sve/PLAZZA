@@ -43,7 +43,6 @@ bool ReceptionManager::checkIfOrder(const std::string& str) {
 
 void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
-    _nextKitchen++;
     const pid_t pid = fork();  // TODO: encapsulate that shit with a throw if
                                // that fail to create a fork (pid < 0)
 
@@ -56,6 +55,7 @@ void ReceptionManager::createKitchens() {
     if (pid > 0) {
         auto msgQueue = MessageQueue(nameMsgQueue);
         _kitchens.push_back({pid, std::move(msgQueue), 0, _nextKitchen});
+        _nextKitchen++;
     }
 }
 
@@ -71,33 +71,33 @@ std::optional<std::size_t> ReceptionManager::getIdxOfKitchen() const {
         i++;
     }
     if (lowestKitchen.first == -1 ||
-        lowestKitchen.first > _prgArgv.nbCook * 2) {
+        lowestKitchen.first >= _prgArgv.nbCook * 2) {
         return std::nullopt;
     }
     return lowestKitchen.second;
 }
 
-void ReceptionManager::sendOrder(
-    const order& cmd) {  // TODO: check que j'envoie bien une pizza par une
-                         // pizza au kitchen et pass en envoyer trop
-    auto idx = getIdxOfKitchen();
-    if (_kitchens.empty() || !idx) {
-        try {
-            createKitchens();
-        } catch (...) {
-            std::cout << "Error while creating kitchens" << std::endl;
+void ReceptionManager::sendOrder(const order& cmd) {
+    auto packet = PizzaPacket{cmd.pizzaType, cmd.pizzaSize};
+    for (int i = 0; i < cmd.quantity; ++i) {
+        auto idx = getIdxOfKitchen();
+        if (!idx.has_value()) {
+            try {
+                createKitchens();
+            } catch (...) {
+                std::cout << "Error while creating kitchens" << std::endl;
+            }
+            idx = getIdxOfKitchen();
         }
-        idx = getIdxOfKitchen();
+        if (!idx.has_value()) {
+            throw shared::exception::WrongCommand(
+                "Error while creating kitchens");
+        }
+        kitchenHandle& kitchen = _kitchens.at(idx.value());
+        packet.kitchenId = kitchen.kitchenId;
+        kitchen.messageQueue << packet;
+        kitchen.nbActiveOrder += 1;
     }
-    if (!idx.has_value()) {
-        std::cout << "Error while creating kitchens" << std::endl;
-        throw shared::exception::WrongCommand("Error while creating kitchens");
-    }
-    kitchenHandle& kitchen = _kitchens.at(idx.value());
-
-    const auto packet = PizzaPacket{cmd.pizzaType, cmd.pizzaSize};
-    kitchen.messageQueue << packet;
-    kitchen.nbActiveOrder += cmd.quantity;
 }
 
 void ReceptionManager::checkKitchensStatus() {
@@ -109,6 +109,7 @@ void ReceptionManager::checkKitchensStatus() {
             ++it;
         } else if (it->pid == pid) {
             std::cout << "kitchen process exited with pid " << pid << std::endl;
+            it->messageQueue.unlink();
             it = _kitchens.erase(it);
         } else {
             ++it;
@@ -141,7 +142,7 @@ void ReceptionManager::run() {
             } catch (shared::exception::TimeoutException&) {
                 continue;
             }
-            updateKitchens(packet.kitchenName);
+            updateKitchens(packet.kitchenId);
         }
         if (!checkEntryCin.run()) {
             continue;

@@ -1,12 +1,19 @@
 #include "MessageQueue.hpp"
 
+#include <bits/time.h>
 #include <fcntl.h>
 #include <mqueue.h>
 #include <sys/types.h>
+#include <time.h>
 
+#include <cerrno>
+#include <ctime>
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+#include "../../shared/exception/AException.hpp"
+#include "../../shared/exception/TimoutException.hpp"
 
 namespace plazza {
 
@@ -38,13 +45,19 @@ MessageQueue &MessageQueue::operator<<(const PizzaPacket &msg) {
 }
 
 MessageQueue &MessageQueue::operator>>(PizzaPacket &msg) {
-    unsigned int prio = 0;
+    timespec ts{};
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_sec += 5;
 
-    ssize_t const bytes = mq_receive(_mqd, reinterpret_cast<char *>(&msg),
-                                     sizeof(PizzaPacket), &prio);
+    const ssize_t ret = mq_timedreceive(_mqd, reinterpret_cast<char *>(&msg),
+                                        sizeof(msg), nullptr, &ts);
 
-    if (bytes == -1) {
-        throw std::runtime_error("error   in mq_receive");
+    if (ret < 0) {
+        if (errno == ETIMEDOUT) {
+            throw shared::exception::TimeoutException(
+                "mq_timedreceive timed out");
+        }
+        throw std::runtime_error("mq_timedreceive failed");
     }
     return *this;
 }
@@ -75,5 +88,7 @@ MessageQueue &MessageQueue::operator=(MessageQueue &&other) noexcept {
     }
     return *this;
 }
+
+int MessageQueue::getFd() const { return _mqd; }
 
 }  // namespace plazza

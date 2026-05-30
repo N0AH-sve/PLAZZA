@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "../shared/exception/TimoutException.hpp"
 #include "../utils/MessageQueue/MessageQueue.hpp"
 #include "Cook.hpp"
 #include "IPizza.hpp"
@@ -47,9 +48,17 @@ const std::map<pizza::Ingredient, std::size_t>& Kitchens::ingredients() const {
 }
 void Kitchens::run() const {
     MessageQueue queue{_name};
-    sleep(3);
-    PizzaPacket receive{};
-    queue >> receive;
-    std::cout << receive.type << " " << receive.size << std::endl;
+    MessageQueue receptionQueue(nameReceptionQueue);
+
+    while (true) {
+        PizzaPacket receive{};
+        try {
+            queue >> receive;
+        } catch (shared::exception::TimeoutException&) {
+            return;
+        }
+        sleep(static_cast<int>(2 * (_cookingTime / 1000)));
+        receptionQueue << receive;
+    }
 }
 }  // namespace plazza

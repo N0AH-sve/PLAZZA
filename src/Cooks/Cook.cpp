@@ -6,8 +6,8 @@
 #include <string>
 #include <thread>
 
-#include "../Pizzas/IPizza.hpp"
-#include "../Pizzas/PizzaFactory.hpp"
+#include "IPizza.hpp"
+#include "PizzaFactory.hpp"
 #include "../utils/Logger/Logger.hpp"
 
 namespace plazza {

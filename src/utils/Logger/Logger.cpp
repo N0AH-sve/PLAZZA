@@ -4,6 +4,7 @@
 #include <ctime>
 #include <iomanip>
 #include <iostream>
+#include <mutex>
 #include <sstream>
 #include <string>
 
@@ -29,6 +30,7 @@ void Logger::setLogFile(const std::string& filename) {
 }
 
 void Logger::log(const char* level, const std::string& message) {
+    const std::scoped_lock lock(_mutex);
     const auto now = std::chrono::system_clock::now();
     const auto time = std::chrono::system_clock::to_time_t(now);
     const auto milliseconds =
@@ -42,7 +44,6 @@ void Logger::log(const char* level, const std::string& message) {
         << level << "] " << message;
     const std::string line = oss.str();
 
-    const std::scoped_lock lock(_mutex);
     std::cout << line << '\n';
     if (_file.is_open()) {
         _file << line << '\n' << std::flush;

@@ -4,6 +4,7 @@
 #include <map>
 #include <queue>
 #include <vector>
+#include <chrono>
 
 #include "../../utils/MessageQueue/MessageQueue.hpp"
 #include "IPizza.hpp"
@@ -12,22 +13,21 @@
 namespace plazza {
 
 class Kitchens {
-  public:
+public:
     Kitchens(const std::string& name, std::size_t nb_cooks,
-             std::size_t time_replace_ingredient, std::size_t cooking_time);
+             std::size_t time_replace_ingredient, double cooking_time);
     ~Kitchens();
 
     [[nodiscard]] std::size_t nb_cooks() const;
     [[nodiscard]] std::size_t time_replace_ingredient() const;
-    [[nodiscard]] std::size_t cooking_time() const;
+    [[nodiscard]] double cooking_time() const;
 
     void threadFunction();
     void runKitchen();
     [[nodiscard]] bool canAccept() const;
     bool addPizza(PizzaPacket cmd);
 
-
-  private:
+private:
     std::string _name;
     Stock _stock;
     MessageQueue _messageQueueKitchen;
@@ -39,8 +39,10 @@ class Kitchens {
     bool _running{true};
     std::size_t _nbCooks;
     std::size_t _time_replace_ingredient;
-    float _cooking_time;
+    double _cooking_time;
     std::map<pizza::Ingredient, std::size_t> _ingredients;
+    std::chrono::time_point<std::chrono::steady_clock> _lastActiveTime;
+    bool _isInactive{true};
 };
 
 }  // namespace plazza

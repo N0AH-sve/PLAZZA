@@ -13,12 +13,12 @@ class Stock {
 public:
     explicit Stock(std::size_t ms_replace);
     ~Stock();
-
-    [[nodiscard]] bool hasIngredients(const std::vector<pizza::Ingredient>& needed);
     void consume(const std::vector<pizza::Ingredient>& needed);
 
 private:
     void thread_function();
+
+    bool hasIngredients(const std::vector<pizza::Ingredient>& needed) const;
 
     std::size_t _ms_replace;
     std::map<pizza::Ingredient, std::size_t> _ingredients;

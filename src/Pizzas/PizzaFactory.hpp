@@ -15,13 +15,13 @@ class PizzaFactory {
     PizzaFactory();
 
     [[nodiscard]] std::unique_ptr<pizza::IPizza> create(
-        std::string_view name, pizza::PizzaSize size) const;
+        pizza::PizzaType name, pizza::PizzaSize size) const;
 
   private:
     using CreatorFunc =
         std::function<std::unique_ptr<pizza::IPizza>(pizza::PizzaSize)>;
 
-    std::map<std::string, CreatorFunc> _creators;
+    std::map<pizza::PizzaType, CreatorFunc> _creators;
 };
 
 }  // namespace plazza

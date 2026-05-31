@@ -13,11 +13,8 @@ void Cook::makeAPizza(const PizzaPacket& cmd, const double cooking_multiplier,
                       Stock& stock) {
     const PizzaFactory factory;
     const std::unique_ptr<pizza::IPizza> pizza = factory.create(
-        std::to_string(cmd.type), static_cast<pizza::PizzaSize>(cmd.size));
+        cmd.type, cmd.size);
     const auto ingredients = pizza->getIngredient();
-    while (!stock.hasIngredients(ingredients)) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
     stock.consume(ingredients);
 
     const auto base_time = static_cast<double>(pizza->pizzaCoefficient());

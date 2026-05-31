@@ -11,7 +11,7 @@ Stock::Stock(std::size_t ms_replace) : _ms_replace(ms_replace) {
 
 Stock::~Stock() {
     {
-        std::lock_guard<std::mutex> lock(_mutex);
+        std::scoped_lock lock(_mutex);
         _running = false;
     }
     if (_thread.joinable()) {
@@ -22,7 +22,7 @@ Stock::~Stock() {
 void Stock::thread_function() {
     while (true) {
         std::this_thread::sleep_for(std::chrono::milliseconds(_ms_replace));
-        std::lock_guard<std::mutex> lock(_mutex);
+        std::scoped_lock const lock(_mutex);
         if (!_running) {
             return;
         }
@@ -32,8 +32,7 @@ void Stock::thread_function() {
     }
 }
 
-bool Stock::hasIngredients(const std::vector<pizza::Ingredient>& needed) {
-    std::lock_guard<std::mutex> lock(_mutex);
+bool Stock::hasIngredients(const std::vector<pizza::Ingredient>& needed) const {
     std::map<pizza::Ingredient, std::size_t> needed_count;
     for (const auto& ing : needed) {
         needed_count[ing]++;
@@ -47,7 +46,10 @@ bool Stock::hasIngredients(const std::vector<pizza::Ingredient>& needed) {
 }
 
 void Stock::consume(const std::vector<pizza::Ingredient>& needed) {
-    std::lock_guard<std::mutex> lock(_mutex);
+    std::scoped_lock const lock(_mutex);
+    while (!hasIngredients(needed)) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
     for (const auto& ing : needed) {
         _ingredients.at(ing) -= 1;
     }

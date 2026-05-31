@@ -21,7 +21,7 @@ Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
 
 Kitchens::~Kitchens() {
     {
-        std::unique_lock<std::mutex> lock(_mutex);
+        std::unique_lock<std::mutex> const lock(_mutex);
         _running = false;
     }
     _cVariable.notify_all();
@@ -36,7 +36,7 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        PizzaPacket cmd{};
+        PizzaPacket cmd;
         {
             std::unique_lock<std::mutex> lock(_mutex);
             _cVariable.wait(lock,
@@ -45,9 +45,13 @@ void Kitchens::threadFunction() {
             _commands.pop();
             _isInactive = false;
         }
+        if (!_running && _commands.empty()) {
+            break;
+        }
         cook.makeAPizza(cmd, _cooking_time, _stock);
+        std::cout << "pizza cooked :" << cmd.type << std::endl;
         {
-            std::unique_lock<std::mutex> lock(_mutex);
+            std::unique_lock<std::mutex> const lock(_mutex);
             _receptionQueue << cmd;
             --_activePizzas;
             if (_activePizzas == 0 && _commands.empty()) {
@@ -59,7 +63,7 @@ void Kitchens::threadFunction() {
 }
 
 bool Kitchens::addPizza(const PizzaPacket cmd) {
-    std::unique_lock<std::mutex> lock(_mutex);
+    std::unique_lock<std::mutex> const lock(_mutex);
     if (!canAccept()) {
         return false;
     }
@@ -82,25 +86,27 @@ void Kitchens::runKitchen() {
             PizzaPacket cmd{};
             _messageQueueKitchen >> cmd;
             addPizza(cmd);
+            std::cout << "pizza received :" << cmd.type << std::endl;
         } catch (const shared::exception::TimeoutException&) {
-            continue;
+            {
+                std::unique_lock<std::mutex> const lock(_mutex);
+                if (_isInactive) {
+                    std::cout << "pizza is inactive" << std::endl;
+                    auto now = std::chrono::steady_clock::now();
+                    const auto elapsed =
+                        std::chrono::duration_cast<std::chrono::seconds>(
+                            now - _lastActiveTime)
+                            .count();
+                    if (elapsed >= 5) {
+                        _running = false;
+                        break;
+                    }
+                }
+            }
         } catch (...) {
             break;
         }
-        {
-            std::unique_lock<std::mutex> lock(_mutex);
-            if (_isInactive) {
-                auto now = std::chrono::steady_clock::now();
-                const auto elapsed =
-                    std::chrono::duration_cast<std::chrono::seconds>(
-                        now - _lastActiveTime)
-                        .count();
-                if (elapsed >= 5) {
-                    _running = false;
-                    break;
-                }
-            }
-        }
+
     }
 }
 

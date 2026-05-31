@@ -29,15 +29,9 @@ class IPizza {
     IPizza() = default;
     virtual ~IPizza() = default;
 
-    virtual std::vector<Ingredient> getIngredient();
-    virtual PizzaType pizzaType();
-    virtual PizzaSize pizzaSize();
-    virtual PizzaCoefficient pizzaCoefficient();
-
-  protected:
-    PizzaType _pizzaType;
-    PizzaSize _pizzaSize;
-    PizzaCoefficient _pizzaCoefficient;
-    std::vector<Ingredient> _ingredients;
+    virtual std::vector<Ingredient> getIngredient() = 0;
+    virtual PizzaType pizzaType() = 0;
+    virtual PizzaSize pizzaSize() = 0;
+    virtual PizzaCoefficient pizzaCoefficient() = 0;
 };
 }  // namespace plazza::pizza

@@ -4,9 +4,11 @@
 
 #include "Americana.hpp"
 
-#include "../IPizza.hpp"
 
 namespace plazza::pizza::americana {
+
+#include "../APizza.hpp"
+
 
 Americana::Americana() {
     setPizzaType(PizzaType::Americana);

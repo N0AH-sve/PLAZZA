@@ -53,9 +53,9 @@ void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
     auto msgQueue = MessageQueue(nameMsgQueue);
     Process process([nameMsgQueue, prgArgv = _prgArgv] {
-        const Kitchens kitchen(nameMsgQueue, prgArgv.nbCook,
+        Kitchens kitchen(nameMsgQueue, prgArgv.nbCook,
                                prgArgv.cookingTime, prgArgv.multiplier);
-        kitchen.run();
+        kitchen.runKitchen();
         _exit(0);
     });
     process.start();

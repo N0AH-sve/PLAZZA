@@ -87,6 +87,7 @@ void Kitchens::runKitchen() {
             PizzaPacket cmd{};
             _messageQueueKitchen >> cmd;
             addPizza(cmd);
+            std::cout << "aa" << std::endl;
         } catch ([[maybe_unused]] std::exception& e) {
             break;
         }
@@ -94,7 +95,7 @@ void Kitchens::runKitchen() {
             std::unique_lock<std::mutex> lock(_mutex);
             if (_isInactive) {
                 auto now = std::chrono::steady_clock::now();
-                auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
+                const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
                                    now - _lastActiveTime)
                                    .count();
                 if (elapsed >= 5) {

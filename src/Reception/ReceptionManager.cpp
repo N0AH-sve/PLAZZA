@@ -141,6 +141,7 @@ void ReceptionManager::checkKitchensStatus() {
                 "kitchen process exited with pid " +
                 std::to_string(it->process.getPid()));
             it->messageQueue.unlink();
+            it->statusReqQueue.unlink();
             it = _kitchens.erase(it);
         }
     }

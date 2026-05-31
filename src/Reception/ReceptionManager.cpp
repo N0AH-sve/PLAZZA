@@ -51,7 +51,6 @@ bool ReceptionManager::checkIfOrder(const std::string& str) {
 
 void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
-    _nextKitchen++;
     auto msgQueue = MessageQueue(nameMsgQueue);
     Process process([nameMsgQueue, prgArgv = _prgArgv] {
         const Kitchens kitchen(nameMsgQueue, prgArgv.nbCook,
@@ -62,13 +61,18 @@ void ReceptionManager::createKitchens() {
     process.start();
     _kitchens.push_back({.process = std::move(process),
                          .messageQueue = std::move(msgQueue),
-                         .nbActiveOrder = 0});
+                         .nbActiveOrder = 0,
+                         .kitchenId = _nextKitchen});
     _nextKitchen++;
 }
 
 std::optional<std::size_t> ReceptionManager::getIdxOfKitchen() const {
     std::pair lowestKitchen{-1, -1};
     int i = 0;
+
+    if (_kitchens.empty()) {
+        return std::nullopt;
+    }
 
     for (const auto& kitchen : _kitchens) {
         if (lowestKitchen.first > kitchen.nbActiveOrder ||

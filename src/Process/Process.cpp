@@ -1,10 +1,13 @@
 #include "Process.hpp"
 
+#include <signal.h>
+#include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include <cerrno>
-#include <csignal>
+#include <functional>
+#include <utility>
 
 #include "../shared/exception/ProcessException.hpp"
 
@@ -14,7 +17,7 @@ Process::Process(std::function<void()> fn) : _fn(std::move(fn)) {}
 
 Process::~Process() noexcept { _terminate(); }
 
-Process::Process(Process &&other) noexcept
+Process::Process(Process&& other) noexcept
     : _fn(std::move(other._fn)),
       _pid(other._pid),
       _started(other._started),
@@ -24,7 +27,7 @@ Process::Process(Process &&other) noexcept
     other._reaped = true;
 }
 
-Process &Process::operator=(Process &&other) noexcept {
+Process& Process::operator=(Process&& other) noexcept {
     if (this != &other) {
         _terminate();
         _fn = std::move(other._fn);

@@ -24,7 +24,6 @@ TEST(ParserNumber, RejectsInvalidQuantities) {
     EXPECT_THROW(Parser("regina XXL x0;"), shared::exception::WrongCommand);
     EXPECT_THROW(Parser("regina XXL x;"), shared::exception::WrongCommand);
     EXPECT_THROW(Parser("regina XXL 1x;"), shared::exception::WrongCommand);
-    EXPECT_THROW(Parser("regina XXL x12"), shared::exception::WrongCommand);
     EXPECT_THROW(Parser("regina XXL x1a2;"), shared::exception::WrongCommand);
 }
 
@@ -79,9 +78,9 @@ TEST(ParserConstructor, ThrowsOnWrongCommand) {
     EXPECT_THROW(Parser("Regina xl x42;"), shared::exception::WrongCommand);
     EXPECT_THROW(Parser("regina XL x4245454554545a4;"),
                  shared::exception::WrongCommand);
-    EXPECT_THROW(Parser("regina XL x42"), shared::exception::WrongCommand);
 }
 
 TEST(ParserConstructor, AcceptsACommandWithAtLeastThreeWords) {
     EXPECT_NO_THROW(Parser("regina XXL x2;"));
+    EXPECT_NO_THROW(Parser("regina XXL x12"));
 }

@@ -6,7 +6,7 @@
 namespace plazza::utils {
 
 struct programArgv {
-    float multiplier;
+    double multiplier;
     std::size_t nbCook;
     std::size_t cookingTime;
 };

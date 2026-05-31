@@ -16,7 +16,7 @@ class Parser {
   public:
     explicit Parser(const std::string& cmd);
     ~Parser() = default;
-    [[nodiscard]] std::vector<order> getOrder() const;
+    [[nodiscard]] const std::vector<order>& getOrder() const;
 
   private:
     static bool getNumber(const std::string& word);

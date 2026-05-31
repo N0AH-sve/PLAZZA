@@ -11,11 +11,11 @@ class Process {
 
     ~Process() noexcept;
 
-    Process(const Process &) = delete;
-    Process &operator=(const Process &) = delete;
+    Process(const Process&) = delete;
+    Process& operator=(const Process&) = delete;
 
-    Process(Process &&other) noexcept;
-    Process &operator=(Process &&other) noexcept;
+    Process(Process&& other) noexcept;
+    Process& operator=(Process&& other) noexcept;
 
     void start();
 

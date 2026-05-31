@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 namespace plazza::pizza {
@@ -10,6 +11,7 @@ enum PizzaType {
     Fantasia = 8,
     Epizza = 42
 };
+static constexpr std::size_t INGREDIENT_COUNT = 9;
 enum PizzaSize { S = 1, M = 2, L = 4, XL = 8, XXL = 16 };
 enum Ingredient {
     Dough,

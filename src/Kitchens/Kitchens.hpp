@@ -11,7 +11,7 @@
 #include "Stock.hpp"
 
 namespace plazza {
-static constexpr std::string nameReceptionQueue = "/reception";
+static constexpr std::string_view nameReceptionQueue = "/reception_pizza";
 class Kitchens {
   public:
     Kitchens(const std::string& name, std::size_t nb_cooks,
@@ -28,10 +28,16 @@ class Kitchens {
     bool addPizza(PizzaPacket cmd);
 
   private:
+    void sendStatus();
+    [[nodiscard]] StatusPacket buildStatusPacket();
+
     std::string _name;
+    std::size_t _kitchenId{0};
     Stock _stock;
-    MessageQueue _messageQueueKitchen;
-    MessageQueue _receptionQueue{nameReceptionQueue};
+    MessageQueue<PizzaPacket> _messageQueueKitchen;
+    MessageQueue<StatusRequestPacket> _statusReqQueue;
+    MessageQueue<PizzaPacket> _receptionQueue{std::string(nameReceptionQueue)};
+    MessageQueue<StatusPacket> _statusRespQueue{"/reception_status"};
     std::mutex _mutex;
     std::queue<PizzaPacket> _commands;
     std::condition_variable _cVariable;

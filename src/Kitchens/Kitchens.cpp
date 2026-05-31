@@ -15,8 +15,10 @@ Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
                    const std::size_t time_replace_ingredient,
                    const double cooking_time)
     : _name(name),
+      _kitchenId(std::stoull(name.substr(name.rfind('_') + 1))),
       _stock(time_replace_ingredient, name),
       _messageQueueKitchen(_name),
+      _statusReqQueue(_name + "_sreq"),
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time),
@@ -86,6 +88,28 @@ bool Kitchens::addPizza(const PizzaPacket cmd) {
 
 bool Kitchens::canAccept() const { return _activePizzas < 2 * _nbCooks; }
 
+void Kitchens::sendStatus() {
+    const StatusPacket packet = buildStatusPacket();
+    _statusRespQueue << packet;
+}
+
+StatusPacket Kitchens::buildStatusPacket() {
+    StatusPacket packet{};
+    packet.kitchenId = _kitchenId;
+    packet.nbCooks = _nbCooks;
+    {
+        std::unique_lock const lock(_mutex);
+        packet.activePizzas = _activePizzas;
+        packet.queuedPizzas = _commands.size();
+    }
+    const auto ingredients = _stock.getIngredients();
+    for (std::size_t i = 0; i < pizza::INGREDIENT_COUNT; ++i) {
+        packet.ingredients[i] =
+            ingredients.at(static_cast<pizza::Ingredient>(i));
+    }
+    return packet;
+}
+
 void Kitchens::runKitchen() {
     for (std::size_t i = 0; i < _nbCooks; ++i) {
         _threadsPool.emplace_back([this] { threadFunction(); });
@@ -118,6 +142,12 @@ void Kitchens::runKitchen() {
             }
         } catch (...) {
             break;
+        }
+        try {
+            StatusRequestPacket sreq{};
+            _statusReqQueue >> sreq;
+            sendStatus();
+        } catch (const shared::exception::TimeoutException&) {
         }
     }
 }

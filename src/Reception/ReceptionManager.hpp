@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "../Process/Process.hpp"
@@ -11,11 +12,13 @@
 
 namespace plazza::reception {
 
-static constexpr std::string nameReceptionQueue = "/reception";
+static constexpr std::string_view namePizzaReceptionQueue = "/reception_pizza";
+static constexpr std::string_view nameStatusReceptionQueue = "/reception_status";
 
 struct kitchenHandle {
     Process process;
-    MessageQueue messageQueue;
+    MessageQueue<PizzaPacket> messageQueue;
+    MessageQueue<StatusRequestPacket> statusReqQueue;
     std::size_t nbActiveOrder;
     std::size_t kitchenId;
 };
@@ -24,7 +27,8 @@ class ReceptionManager {
     std::vector<kitchenHandle> _kitchens;
     utils::programArgv _prgArgv;
     std::size_t _nextKitchen;
-    MessageQueue _receptionQueue;
+    MessageQueue<PizzaPacket> _receptionQueue;
+    MessageQueue<StatusPacket> _statusResponseQueue;
 
   public:
     explicit ReceptionManager(const utils::programArgv& prgArgv);
@@ -37,6 +41,7 @@ class ReceptionManager {
     void checkKitchensStatus();
     void updateKitchens(size_t kitchenId);
     void createKitchens();
+    void statusCmd();
     [[nodiscard]] std::optional<std::size_t> getIdxOfKitchen() const;
     static bool checkIfOrder(const std::string& str);
 };

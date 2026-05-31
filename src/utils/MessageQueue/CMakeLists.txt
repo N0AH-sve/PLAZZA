@@ -1,6 +1,3 @@
-add_library(MessageQueue STATIC
-        MessageQueue.cpp
-        MessageQueue.hpp
-)
+add_library(MessageQueue INTERFACE)
 
-target_include_directories(MessageQueue PUBLIC .)
+target_include_directories(MessageQueue INTERFACE .)

@@ -12,11 +12,13 @@
 #include <vector>
 
 #include "../Kitchens/Kitchens.hpp"
+#include "../Pizzas/IPizza.hpp"
 #include "../Process/Process.hpp"
 #include "../parser/Parser.hpp"
 #include "../shared/exception/AException.hpp"
 #include "../utils/CheckEntry/CheckEntry.hpp"
 #include "../utils/ErrorHandling/ErrorHandling.hpp"
+#include "../utils/Logger/Logger.hpp"
 #include "../utils/MessageQueue/MessageQueue.hpp"
 #include "TimoutException.hpp"
 #include "WrongCommand.hpp"
@@ -53,12 +55,15 @@ void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
     auto msgQueue = MessageQueue(nameMsgQueue);
     Process process([nameMsgQueue, prgArgv = _prgArgv] {
-        Kitchens kitchen(nameMsgQueue, prgArgv.nbCook,
-                               prgArgv.cookingTime, prgArgv.multiplier);
+        Kitchens kitchen(nameMsgQueue, prgArgv.nbCook, prgArgv.cookingTime,
+                         prgArgv.multiplier);
         kitchen.runKitchen();
         _exit(0);
     });
     process.start();
+    utils::Logger::getInstance().info(
+        "kitchen " + nameMsgQueue +
+        " opened (pid=" + std::to_string(process.getPid()) + ")");
     _kitchens.push_back({.process = std::move(process),
                          .messageQueue = std::move(msgQueue),
                          .nbActiveOrder = 0,
@@ -93,10 +98,14 @@ void ReceptionManager::sendOrder(const order& cmd) {
     for (int i = 0; i < cmd.quantity; ++i) {
         auto idx = getIdxOfKitchen();
         if (!idx.has_value()) {
+            if (!_kitchens.empty()) {
+                utils::Logger::getInstance().info(
+                    "all kitchens at capacity, opening a new one");
+            }
             try {
                 createKitchens();
             } catch (...) {
-                std::cout << "Error while creating kitchens" << std::endl;
+                utils::Logger::getInstance().error("failed to create kitchen");
             }
             idx = getIdxOfKitchen();
         }
@@ -106,6 +115,12 @@ void ReceptionManager::sendOrder(const order& cmd) {
         }
         kitchenHandle& kitchen = _kitchens.at(idx.value());
         packet.kitchenId = kitchen.kitchenId;
+        utils::Logger::getInstance().info(
+            std::string("dispatching ") + pizza::pizzaTypeName(packet.type) +
+            " " + pizza::pizzaSizeName(packet.size) + " to kitchen_" +
+            std::to_string(kitchen.kitchenId) +
+            " (pending: " + std::to_string(kitchen.nbActiveOrder + 1) + "/" +
+            std::to_string(_prgArgv.nbCook * 2) + ")");
         kitchen.messageQueue << packet;
         kitchen.nbActiveOrder += 1;
     }
@@ -116,8 +131,9 @@ void ReceptionManager::checkKitchensStatus() {
         if (it->process.isRunning()) {
             ++it;
         } else {
-            std::cout << "kitchen process exited with pid "
-                      << it->process.getPid() << std::endl;
+            utils::Logger::getInstance().info(
+                "kitchen process exited with pid " +
+                std::to_string(it->process.getPid()));
             it->messageQueue.unlink();
             it = _kitchens.erase(it);
         }
@@ -128,9 +144,9 @@ void ReceptionManager::updateKitchens(const std::size_t kitchenId) {
     for (auto& kitchen : _kitchens) {
         if (kitchen.kitchenId == kitchenId) {
             kitchen.nbActiveOrder--;
-            std::cout << "kitchen " << kitchenId << " : "
-                      << kitchen.nbActiveOrder
-                      << std::endl;  // TODO : remove this after finish
+            utils::Logger::getInstance().info(
+                "pizza ready from kitchen " + std::to_string(kitchenId) +
+                " (pending: " + std::to_string(kitchen.nbActiveOrder) + ")");
             return;
         }
     }

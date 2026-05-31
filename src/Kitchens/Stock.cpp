@@ -55,9 +55,11 @@ bool Stock::hasIngredients(const std::vector<pizza::Ingredient>& needed) const {
 }
 
 void Stock::consume(const std::vector<pizza::Ingredient>& needed) {
-    std::scoped_lock const lock(_mutex);
+    std::unique_lock lock(_mutex);
     while (!hasIngredients(needed)) {
+        lock.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        lock.lock();
     }
     for (const auto& ing : needed) {
         _ingredients.at(ing) -= 1;

@@ -8,3 +8,4 @@ plazza
 /compile_commands.json
 /tests/lib/
 *.pdf
+/logs/

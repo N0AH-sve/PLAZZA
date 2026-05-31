@@ -42,7 +42,7 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        PizzaPacket cmd{};
+        PizzaPacket cmd;
         {
             std::unique_lock<std::mutex> lock(_mutex);
             _cVariable.wait(lock,

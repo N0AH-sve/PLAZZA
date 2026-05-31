@@ -185,16 +185,14 @@ void ReceptionManager::run() {
                     sendOrder(cmd);
                 }
             } else {
-                for (const auto& k : _kitchens) {
-                    std::cout << "kitchen " << k.kitchenId
-                              << " | pending: " << k.nbActiveOrder << '/'
-                              << _prgArgv.nbCook * 2 << '\n';
-                }
+                std::cout << "coucou"
+                          << std::endl;  // TODO : replace with the real command
+                                         // thanks to thomas the goat
             }
         } catch (shared::exception::AException&) {
-            std::cout << "invalid order — S := TYPE SIZE NUMBER [; TYPE SIZE "
-                         "NUMBER]*\n"
-                         "example: regina XXL x2; fantasia M x3\n";
+            std::cout << "S := TYPE SIZE NUMBER [; TYPE SIZE NUMBER]* \n"
+                         "example: regina XXL x2; fantasia M x3; margarita S x1"
+                      << std::endl;
         }
     }
 }

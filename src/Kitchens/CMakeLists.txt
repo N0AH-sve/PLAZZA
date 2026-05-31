@@ -1,7 +1,7 @@
 add_library(Kitchens STATIC
         Kitchens.cpp
-        Kitchens.cpp
         Stock.cpp
+        Stock.hpp
         Stock.hpp
 )
 

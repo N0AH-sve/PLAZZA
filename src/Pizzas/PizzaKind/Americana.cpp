@@ -7,8 +7,6 @@
 
 namespace plazza::pizza::americana {
 
-#include "../APizza.hpp"
-
 
 Americana::Americana() {
     setPizzaType(PizzaType::Americana);

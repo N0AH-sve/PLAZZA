@@ -3,8 +3,7 @@
 #include <vector>
 
 namespace plazza::pizza {
-
-enum PizzaType { Regina = 1, Margarita = 2, Americana = 4, Fantasia = 8 };
+enum PizzaType { Regina = 1, Margarita = 2, Americana = 4, Fantasia = 8 , Epizza = 42};
 enum PizzaSize { S = 1, M = 2, L = 4, XL = 8, XXL = 16 };
 enum Ingredient {
     Dough,
@@ -23,6 +22,7 @@ enum PizzaCoefficient {
     MargaritaCoefficient = 2,
     AmericanaCoefficient = 2,
     FantasiaCoefficient = 4,
+    EpizzaCoefficient = 1,
 };
 
 inline const char* pizzaTypeName(const PizzaType t) {

@@ -1,23 +1,21 @@
 #pragma once
-#include <cstddef>
+#include <chrono>
+#include <thread>
+#include <vector>
 
+#include "../Kitchens/Stock.hpp"
 #include "../Pizzas/IPizza.hpp"
+#include "../utils/MessageQueue/MessageQueue.hpp"
 
 namespace plazza {
+
 
 class Cook {
   public:
     Cook() = default;
     ~Cook() = default;
 
-    //   void makeAPizza(pizza::PizzaCoefficient& coefficient,
-    //                   pizza::Ingredient ingredient, pizza::PizzaType type,
-    //                   pizza::PizzaSize size);
-    //   [[nodiscard]] bool status() const;
-    //
-    // private:
-    //   std::size_t id{};
-    //   bool _busy{false};
+    void makeAPizza(const PizzaPacket& cmd, double cooking_multiplier, Stock& stock);
 };
 
 }  // namespace plazza

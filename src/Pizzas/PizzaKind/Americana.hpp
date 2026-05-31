@@ -4,7 +4,7 @@
 
 #include "../APizza.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::americana {
 
 class Americana : public APizza {
   public:
@@ -12,4 +12,4 @@ class Americana : public APizza {
     explicit Americana(PizzaSize pizzaSize);
 };
 
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::americana

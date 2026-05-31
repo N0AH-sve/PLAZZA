@@ -47,7 +47,6 @@ MessageQueue &MessageQueue::operator<<(const PizzaPacket &msg) {
 MessageQueue &MessageQueue::operator>>(PizzaPacket &msg) {
     timespec ts{};
     clock_gettime(CLOCK_REALTIME, &ts);
-    ts.tv_sec += 5;
 
     const ssize_t ret = mq_timedreceive(_mqd, reinterpret_cast<char *>(&msg),
                                         sizeof(msg), nullptr, &ts);

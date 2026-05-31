@@ -4,9 +4,9 @@
 
 #include "Americana.hpp"
 
-#include "../IPizza.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::americana {
+
 
 Americana::Americana() {
     setPizzaType(PizzaType::Americana);
@@ -21,4 +21,4 @@ Americana::Americana(const PizzaSize pizzaSize) {
     setPizzaCoefficient(AmericanaCoefficient);
     setPizzaIngredients({Dough, Tomato, Gruyere, Steak});
 }
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::americana

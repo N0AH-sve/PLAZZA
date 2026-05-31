@@ -8,15 +8,24 @@ namespace plazza::pizza {
 
 class APizza : public IPizza {
   public:
-    [[nodiscard]] PizzaType pizzaType();
-    [[nodiscard]] PizzaSize pizzaSize();
-    [[nodiscard]] PizzaCoefficient pizzaCoefficient();
-    [[nodiscard]] std::vector<Ingredient> pizzaIngredient();
+    APizza() = default;
+    ~APizza() override = default;
+
+    [[nodiscard]] PizzaType pizzaType() override;
+    [[nodiscard]] PizzaSize pizzaSize() override;
+    [[nodiscard]] PizzaCoefficient pizzaCoefficient() override;
+    [[nodiscard]] std::vector<Ingredient> getIngredient() override;
 
     void setPizzaType(PizzaType pizzaType);
     void setPizzaSize(PizzaSize pizzaSize);
     void setPizzaCoefficient(PizzaCoefficient pizzaCoefficient);
-    void setPizzaIngredients(std::vector<Ingredient> ingredients);
+    void setPizzaIngredients(const std::vector<Ingredient> &ingredients);
+
+  protected:
+    PizzaType _pizzaType;
+    PizzaSize _pizzaSize;
+    PizzaCoefficient _pizzaCoefficient;
+    std::vector<Ingredient> _ingredients;
 
   private:
 };

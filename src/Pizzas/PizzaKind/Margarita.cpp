@@ -4,7 +4,7 @@
 
 #include "Margarita.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::margarita {
 Margarita::Margarita() {
     setPizzaType(PizzaType::Margarita);
     setPizzaSize(S);
@@ -18,4 +18,4 @@ Margarita::Margarita(const PizzaSize pizzaSize) {
     setPizzaCoefficient(MargaritaCoefficient);
     setPizzaIngredients({Dough, Tomato, Gruyere});
 }
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::margarita

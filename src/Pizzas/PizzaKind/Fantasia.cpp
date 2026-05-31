@@ -4,7 +4,7 @@
 
 #include "Fantasia.hpp"
 
-namespace plazza::pizza {
+namespace plazza::pizza::fantasia {
 
 Fantasia::Fantasia() {
     setPizzaType(PizzaType::Fantasia);
@@ -19,4 +19,4 @@ Fantasia::Fantasia(PizzaSize pizzaSize) {
     setPizzaCoefficient(AmericanaCoefficient);
     setPizzaIngredients({Dough, Tomato, Eggplant, Goat_cheese, Giant_love});
 };
-}  // namespace plazza::pizza
+}  // namespace plazza::pizza::fantasia

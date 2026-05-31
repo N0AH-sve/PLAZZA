@@ -1,64 +1,118 @@
 #include "Kitchens.hpp"
 
-#include <unistd.h>
-
-#include <cstddef>
+#include <chrono>
 #include <iostream>
-#include <map>
-#include <string>
-#include <utility>
 #include <vector>
 
+#include "../Cooks/Cook.hpp"
 #include "../shared/exception/TimoutException.hpp"
-#include "../utils/MessageQueue/MessageQueue.hpp"
-#include "Cook.hpp"
-#include "IPizza.hpp"
-
 namespace plazza {
 
-Kitchens::Kitchens(std::string name, const std::size_t nbCooks,
-                   const std::size_t timeReplaceIngredient,
-                   const double cookingTime)
-    : _name(std::move(name)),
-      _nbCooks(nbCooks),
-      _timeReplaceIngredient(timeReplaceIngredient),
-      _cookingTime(cookingTime) {
-    for (std::size_t i = 0; i < _nbCooks; ++i) {
-        _cooks.emplace_back();
+Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
+                   const std::size_t time_replace_ingredient,
+                   const double cooking_time)
+    : _name(name),
+      _stock(time_replace_ingredient),
+      _messageQueueKitchen(_name),
+      _nbCooks(nb_cooks),
+      _time_replace_ingredient(time_replace_ingredient),
+      _cooking_time(cooking_time),
+      _lastActiveTime(std::chrono::steady_clock::now()) {}
+
+Kitchens::~Kitchens() {
+    {
+        std::unique_lock<std::mutex> const lock(_mutex);
+        _running = false;
     }
-    _ingredients.insert({pizza::Ingredient::Dough, 5});
-    _ingredients.insert({pizza::Ingredient::Tomato, 5});
-    _ingredients.insert({pizza::Ingredient::Gruyere, 5});
-    _ingredients.insert({pizza::Ingredient::Ham, 5});
-    _ingredients.insert({pizza::Ingredient::Mushrooms, 5});
-    _ingredients.insert({pizza::Ingredient::Steak, 5});
-    _ingredients.insert({pizza::Ingredient::Eggplant, 5});
-    _ingredients.insert({pizza::Ingredient::Goat_cheese, 5});
-    _ingredients.insert({pizza::Ingredient::Giant_love, 5});
-}
-
-std::size_t Kitchens::nbCooks() const { return _nbCooks; }
-std::size_t Kitchens::timeReplaceIngredient() const {
-    return _timeReplaceIngredient;
-}
-double Kitchens::cookingTime() const { return _cookingTime; }
-const std::vector<Cook>& Kitchens::cooks() const { return _cooks; }
-const std::map<pizza::Ingredient, std::size_t>& Kitchens::ingredients() const {
-    return _ingredients;
-}
-void Kitchens::run() const {
-    MessageQueue queue{_name};
-    MessageQueue receptionQueue(nameReceptionQueue);
-
-    while (true) {
-        PizzaPacket receive{};
-        try {
-            queue >> receive;
-        } catch (shared::exception::TimeoutException&) {
-            return;
+    _cVariable.notify_all();
+    for (auto& t : _threadsPool) {
+        if (t.joinable()) {
+            t.join();
         }
-        sleep(static_cast<int>(2 * (_cookingTime / 1000)));
-        receptionQueue << receive;
     }
 }
+
+void Kitchens::threadFunction() {
+    Cook cook;
+
+    while (_running) {
+        PizzaPacket cmd;
+        {
+            std::unique_lock<std::mutex> lock(_mutex);
+            _cVariable.wait(lock,
+                            [this] { return !_commands.empty() || !_running; });
+            if (!_running && _commands.empty()) {
+                break;
+            }
+            cmd = _commands.front();
+            _commands.pop();
+            _isInactive = false;
+        cook.makeAPizza(cmd, _cooking_time, _stock);
+        std::cout << "pizza cooked :" << cmd.type << std::endl;
+        {
+            std::unique_lock<std::mutex> const lock(_mutex);
+            _receptionQueue << cmd;
+            --_activePizzas;
+            if (_activePizzas == 0 && _commands.empty()) {
+                _lastActiveTime = std::chrono::steady_clock::now();
+                _isInactive = true;
+            }
+        }
+    }
+}
+
+bool Kitchens::addPizza(const PizzaPacket cmd) {
+    std::unique_lock<std::mutex> const lock(_mutex);
+    if (!canAccept()) {
+        return false;
+    }
+    _commands.push(cmd);
+    ++_activePizzas;
+    _isInactive = false;
+    _cVariable.notify_one();
+    return true;
+}
+
+bool Kitchens::canAccept() const { return _activePizzas < 2 * _nbCooks; }
+
+void Kitchens::runKitchen() {
+    for (std::size_t i = 0; i < _nbCooks; ++i) {
+        _threadsPool.emplace_back([this] { threadFunction(); });
+    }
+
+    while (_running) {
+        try {
+            PizzaPacket cmd{};
+            _messageQueueKitchen >> cmd;
+            addPizza(cmd);
+            std::cout << "pizza received :" << cmd.type << std::endl;
+        } catch (const shared::exception::TimeoutException&) {
+            {
+                std::unique_lock<std::mutex> const lock(_mutex);
+                if (_isInactive) {
+                    std::cout << "pizza is inactive" << std::endl;
+                    auto now = std::chrono::steady_clock::now();
+                    const auto elapsed =
+                        std::chrono::duration_cast<std::chrono::seconds>(
+                            now - _lastActiveTime)
+                            .count();
+                    if (elapsed >= 5) {
+                        _running = false;
+                        break;
+                    }
+                }
+            }
+        } catch (...) {
+            break;
+        }
+
+    }
+}
+
+std::size_t Kitchens::nb_cooks() const { return _nbCooks; }
+std::size_t Kitchens::time_replace_ingredient() const {
+    return _time_replace_ingredient;
+}
+double Kitchens::cooking_time() const { return _cooking_time; }
+
 }  // namespace plazza

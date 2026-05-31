@@ -1,6 +1,5 @@
 #include "Parser.hpp"
 
-#include <iostream>
 #include <map>
 #include <regex>
 #include <sstream>
@@ -62,7 +61,7 @@ std::vector<order> Parser::setOrder(const std::vector<std::string>& words) {
     return orders;
 }
 
-std::vector<order> Parser::getOrder() const { return _order; }
+const std::vector<order>& Parser::getOrder() const { return _order; }
 
 Parser::Parser(const std::string& cmd) {
     std::stringstream ss(cmd);

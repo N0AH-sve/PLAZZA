@@ -7,6 +7,8 @@ add_library(PizzaKind STATIC
         Margarita.hpp
         Regina.cpp
         Regina.hpp
+        Epizza.cpp
+        Epizza.hpp
 )
 
 target_include_directories(PizzaKind PUBLIC .)

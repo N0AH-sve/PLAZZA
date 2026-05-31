@@ -90,7 +90,6 @@ void Kitchens::runKitchen() {
             {
                 std::unique_lock<std::mutex> const lock(_mutex);
                 if (_isInactive) {
-                    std::cout << "pizza is inactive" << std::endl;
                     auto now = std::chrono::steady_clock::now();
                     const auto elapsed =
                         std::chrono::duration_cast<std::chrono::seconds>(

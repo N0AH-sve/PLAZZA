@@ -41,13 +41,12 @@ void Kitchens::threadFunction() {
             std::unique_lock<std::mutex> lock(_mutex);
             _cVariable.wait(lock,
                             [this] { return !_commands.empty() || !_running; });
+            if (!_running && _commands.empty()) {
+                break;
+            }
             cmd = _commands.front();
             _commands.pop();
             _isInactive = false;
-        }
-        if (!_running && _commands.empty()) {
-            break;
-        }
         cook.makeAPizza(cmd, _cooking_time, _stock);
         std::cout << "pizza cooked :" << cmd.type << std::endl;
         {

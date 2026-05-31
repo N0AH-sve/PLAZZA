@@ -3,11 +3,12 @@
 
 #include <unistd.h>
 
+#include <chrono>
 #include <cstddef>
-#include <cstdlib>
 #include <iostream>
 #include <optional>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -26,7 +27,7 @@
 namespace plazza::reception {
 
 std::string trim(const std::string& str) {
-    static constexpr std::string WHITESPACE = " \n\r\t\f\v";
+    static constexpr std::string_view WHITESPACE = " \n\r\t\f\v";
     const size_t start = str.find_first_not_of(WHITESPACE);
     if (start == std::string::npos) {
         return "";
@@ -38,13 +39,16 @@ std::string trim(const std::string& str) {
 ReceptionManager::ReceptionManager(const utils::programArgv& prgArgv)
     : _prgArgv(prgArgv),
       _nextKitchen(0),
-      _receptionQueue(MessageQueue(nameReceptionQueue)) {}
+      _receptionQueue(std::string(namePizzaReceptionQueue)),
+      _statusResponseQueue(std::string(nameStatusReceptionQueue)) {}
 
 ReceptionManager::~ReceptionManager() {
     for (auto& kitchen : _kitchens) {
         kitchen.messageQueue.unlink();
+        kitchen.statusReqQueue.unlink();
     }
     _receptionQueue.unlink();
+    _statusResponseQueue.unlink();
 }
 
 bool ReceptionManager::checkIfOrder(const std::string& str) {
@@ -53,7 +57,8 @@ bool ReceptionManager::checkIfOrder(const std::string& str) {
 
 void ReceptionManager::createKitchens() {
     const std::string nameMsgQueue = "/kitchen_" + std::to_string(_nextKitchen);
-    auto msgQueue = MessageQueue(nameMsgQueue);
+    auto msgQueue = MessageQueue<PizzaPacket>(nameMsgQueue);
+    auto statusReqQueue = MessageQueue<StatusRequestPacket>(nameMsgQueue + "_sreq");
     Process process([nameMsgQueue, prgArgv = _prgArgv] {
         Kitchens kitchen(nameMsgQueue, prgArgv.nbCook, prgArgv.cookingTime,
                          prgArgv.multiplier);
@@ -66,6 +71,7 @@ void ReceptionManager::createKitchens() {
         " opened (pid=" + std::to_string(process.getPid()) + ")");
     _kitchens.push_back({.process = std::move(process),
                          .messageQueue = std::move(msgQueue),
+                         .statusReqQueue = std::move(statusReqQueue),
                          .nbActiveOrder = 0,
                          .kitchenId = _nextKitchen});
     _nextKitchen++;
@@ -152,7 +158,50 @@ void ReceptionManager::updateKitchens(const std::size_t kitchenId) {
     }
 }
 
-// void ReceptionManager::statusCmd(){}
+void ReceptionManager::statusCmd() {
+    static const std::string ingredientNames[] = {
+        "Dough", "Tomato",   "Gruyere",     "Ham",       "Mushrooms",
+        "Steak", "Eggplant", "Goat cheese", "Giant love"};
+
+    if (_kitchens.empty()) {
+        std::cout << "No active kitchens." << std::endl;
+        return;
+    }
+
+    for (auto& k : _kitchens) {
+        k.statusReqQueue << StatusRequestPacket{};
+    }
+
+    std::vector<StatusPacket> responses;
+    responses.reserve(_kitchens.size());
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (responses.size() < _kitchens.size() &&
+           std::chrono::steady_clock::now() < deadline) {
+        try {
+            StatusPacket response{};
+            _statusResponseQueue >> response;
+            responses.push_back(response);
+        } catch (shared::exception::TimeoutException&) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+    }
+
+    std::cout << "=== Kitchen Status ===" << std::endl;
+    for (const auto& [kitchenId, activePizzas, queuedPizzas, nbCooks,
+                      ingredients] : responses) {
+        const std::size_t cooking = activePizzas - queuedPizzas;
+        std::cout << "Kitchen " << kitchenId << " | Cooks: " << cooking << "/"
+                  << nbCooks << " active"
+                  << ", Queue: " << queuedPizzas << " waiting" << std::endl;
+        std::cout << "  Stock:";
+        for (std::size_t i = 0; i < pizza::INGREDIENT_COUNT; ++i) {
+            std::cout << " " << ingredientNames[i] << ":" << ingredients[i];
+        }
+        std::cout << std::endl;
+    }
+    std::cout << "======================" << std::endl;
+}
 
 void ReceptionManager::run() {
     auto checkEntryCin = utils::CheckEntry(STDIN_FILENO);
@@ -185,9 +234,7 @@ void ReceptionManager::run() {
                     sendOrder(cmd);
                 }
             } else {
-                std::cout << "coucou"
-                          << std::endl;  // TODO : replace with the real command
-                                         // thanks to thomas the goat
+                statusCmd();
             }
         } catch (shared::exception::AException&) {
             std::cout << "S := TYPE SIZE NUMBER [; TYPE SIZE NUMBER]* \n"

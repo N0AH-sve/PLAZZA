@@ -66,4 +66,9 @@ void Stock::consume(const std::vector<pizza::Ingredient>& needed) {
     }
 }
 
+std::map<pizza::Ingredient, std::size_t> Stock::getIngredients() {
+    std::scoped_lock const lock(_mutex);
+    return _ingredients;
+}
+
 }  // namespace plazza

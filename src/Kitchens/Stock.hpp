@@ -11,12 +11,13 @@
 namespace plazza {
 
 class Stock {
-public:
+  public:
     Stock(std::size_t ms_replace, std::string name);
     ~Stock();
     void consume(const std::vector<pizza::Ingredient>& needed);
+    [[nodiscard]] std::map<pizza::Ingredient, std::size_t> getIngredients();
 
-private:
+  private:
     void thread_function();
 
     bool hasIngredients(const std::vector<pizza::Ingredient>& needed) const;

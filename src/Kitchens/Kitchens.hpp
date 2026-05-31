@@ -11,7 +11,7 @@
 #include "Stock.hpp"
 
 namespace plazza {
-static constexpr std::string_view nameReceptionQueue = "/reception";
+static constexpr std::string_view nameReceptionQueue = "/reception_pizza";
 class Kitchens {
   public:
     Kitchens(const std::string& name, std::size_t nb_cooks,

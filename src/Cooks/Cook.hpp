@@ -9,13 +9,13 @@
 
 namespace plazza {
 
-
 class Cook {
   public:
     Cook() = default;
     ~Cook() = default;
 
-    void makeAPizza(const PizzaPacket& cmd, double cooking_multiplier, Stock& stock);
+    void makeAPizza(const PizzaPacket& cmd, double cooking_multiplier,
+                    Stock& stock);
 };
 
 }  // namespace plazza

@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "../Cooks/Cook.hpp"
-
+#include "../shared/exception/TimoutException.hpp"
 namespace plazza {
 
 Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
@@ -17,9 +17,7 @@ Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time),
-      _lastActiveTime(
-          std::chrono::steady_clock::now())
-{}
+      _lastActiveTime(std::chrono::steady_clock::now()) {}
 
 Kitchens::~Kitchens() {
     {
@@ -43,9 +41,6 @@ void Kitchens::threadFunction() {
             std::unique_lock<std::mutex> lock(_mutex);
             _cVariable.wait(lock,
                             [this] { return !_commands.empty() || !_running; });
-            if (!_running && _commands.empty()) {
-                return;
-            }
             cmd = _commands.front();
             _commands.pop();
             _isInactive = false;
@@ -53,7 +48,7 @@ void Kitchens::threadFunction() {
         cook.makeAPizza(cmd, _cooking_time, _stock);
         {
             std::unique_lock<std::mutex> lock(_mutex);
-            _messageQueueKitchen << cmd;
+            _receptionQueue << cmd;
             --_activePizzas;
             if (_activePizzas == 0 && _commands.empty()) {
                 _lastActiveTime = std::chrono::steady_clock::now();
@@ -87,17 +82,19 @@ void Kitchens::runKitchen() {
             PizzaPacket cmd{};
             _messageQueueKitchen >> cmd;
             addPizza(cmd);
-            std::cout << "aa" << std::endl;
-        } catch ([[maybe_unused]] std::exception& e) {
+        } catch (const shared::exception::TimeoutException&) {
+            continue;
+        } catch (...) {
             break;
         }
         {
             std::unique_lock<std::mutex> lock(_mutex);
             if (_isInactive) {
                 auto now = std::chrono::steady_clock::now();
-                const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
-                                   now - _lastActiveTime)
-                                   .count();
+                const auto elapsed =
+                    std::chrono::duration_cast<std::chrono::seconds>(
+                        now - _lastActiveTime)
+                        .count();
                 if (elapsed >= 5) {
                     _running = false;
                     break;

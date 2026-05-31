@@ -9,7 +9,7 @@
 
 namespace plazza {
 
-void Cook::makeAPizza(const PizzaPacket& cmd, const float cooking_multiplier,
+void Cook::makeAPizza(const PizzaPacket& cmd, const double cooking_multiplier,
                       Stock& stock) {
     const PizzaFactory factory;
     const std::unique_ptr<pizza::IPizza> pizza = factory.create(
@@ -20,9 +20,9 @@ void Cook::makeAPizza(const PizzaPacket& cmd, const float cooking_multiplier,
     }
     stock.consume(ingredients);
 
-    const float base_time = static_cast<float>(pizza->pizzaCoefficient());
+    const auto base_time = static_cast<double>(pizza->pizzaCoefficient());
     const auto cook_time =
-        static_cast<std::size_t>(base_time * 1000.0f * cooking_multiplier);
+        static_cast<std::size_t>(base_time * 1000.0F * cooking_multiplier);
     std::this_thread::sleep_for(std::chrono::milliseconds(cook_time));
 }
 

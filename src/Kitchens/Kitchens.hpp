@@ -1,19 +1,19 @@
 #pragma once
+#include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <map>
 #include <queue>
 #include <vector>
-#include <chrono>
 
 #include "../utils/MessageQueue/MessageQueue.hpp"
 #include "IPizza.hpp"
 #include "Stock.hpp"
 
 namespace plazza {
-
+static constexpr std::string nameReceptionQueue = "/reception";
 class Kitchens {
-public:
+  public:
     Kitchens(const std::string& name, std::size_t nb_cooks,
              std::size_t time_replace_ingredient, double cooking_time);
     ~Kitchens();
@@ -27,10 +27,11 @@ public:
     [[nodiscard]] bool canAccept() const;
     bool addPizza(PizzaPacket cmd);
 
-private:
+  private:
     std::string _name;
     Stock _stock;
     MessageQueue _messageQueueKitchen;
+    MessageQueue _receptionQueue{nameReceptionQueue};
     std::mutex _mutex;
     std::queue<PizzaPacket> _commands;
     std::condition_variable _cVariable;

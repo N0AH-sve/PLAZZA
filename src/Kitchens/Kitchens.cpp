@@ -1,23 +1,29 @@
 #include "Kitchens.hpp"
 
 #include <chrono>
-#include <iostream>
+#include <string>
 #include <vector>
 
 #include "../Cooks/Cook.hpp"
+#include "../Pizzas/IPizza.hpp"
 #include "../shared/exception/TimoutException.hpp"
+#include "../utils/Logger/Logger.hpp"
+
 namespace plazza {
 
 Kitchens::Kitchens(const std::string& name, const std::size_t nb_cooks,
                    const std::size_t time_replace_ingredient,
                    const double cooking_time)
     : _name(name),
-      _stock(time_replace_ingredient),
+      _stock(time_replace_ingredient, name),
       _messageQueueKitchen(_name),
       _nbCooks(nb_cooks),
       _time_replace_ingredient(time_replace_ingredient),
       _cooking_time(cooking_time),
-      _lastActiveTime(std::chrono::steady_clock::now()) {}
+      _lastActiveTime(std::chrono::steady_clock::now()) {
+    const std::string logName = "logs/plazza_" + name.substr(1) + ".log";
+    utils::Logger::getInstance().setLogFile(logName);
+}
 
 Kitchens::~Kitchens() {
     {
@@ -36,20 +42,19 @@ void Kitchens::threadFunction() {
     Cook cook;
 
     while (_running) {
-        PizzaPacket cmd;
+        PizzaPacket cmd{};
         {
             std::unique_lock<std::mutex> lock(_mutex);
             _cVariable.wait(lock,
                             [this] { return !_commands.empty() || !_running; });
+            if (!_running && _commands.empty()) {
+                break;
+            }
             cmd = _commands.front();
             _commands.pop();
             _isInactive = false;
         }
-        if (!_running && _commands.empty()) {
-            break;
-        }
         cook.makeAPizza(cmd, _cooking_time, _stock);
-        std::cout << "pizza cooked :" << cmd.type << std::endl;
         {
             std::unique_lock<std::mutex> const lock(_mutex);
             _receptionQueue << cmd;
@@ -57,6 +62,8 @@ void Kitchens::threadFunction() {
             if (_activePizzas == 0 && _commands.empty()) {
                 _lastActiveTime = std::chrono::steady_clock::now();
                 _isInactive = true;
+                utils::Logger::getInstance().info(
+                    _name + " idle, will close in 5s if no new orders");
             }
         }
     }
@@ -65,6 +72,9 @@ void Kitchens::threadFunction() {
 bool Kitchens::addPizza(const PizzaPacket cmd) {
     std::unique_lock<std::mutex> const lock(_mutex);
     if (!canAccept()) {
+        utils::Logger::getInstance().warning(
+            _name + " at capacity, refusing " + pizza::pizzaTypeName(cmd.type) +
+            " " + pizza::pizzaSizeName(cmd.size));
         return false;
     }
     _commands.push(cmd);
@@ -85,19 +95,22 @@ void Kitchens::runKitchen() {
         try {
             PizzaPacket cmd{};
             _messageQueueKitchen >> cmd;
-            addPizza(cmd);
-            std::cout << "pizza received :" << cmd.type << std::endl;
+            if (addPizza(cmd)) {
+                utils::Logger::getInstance().info(
+                    _name + " received " + pizza::pizzaTypeName(cmd.type) +
+                    " " + pizza::pizzaSizeName(cmd.size));
+            }
         } catch (const shared::exception::TimeoutException&) {
             {
                 std::unique_lock<std::mutex> const lock(_mutex);
                 if (_isInactive) {
-                    std::cout << "pizza is inactive" << std::endl;
-                    auto now = std::chrono::steady_clock::now();
+                    const auto now = std::chrono::steady_clock::now();
                     const auto elapsed =
                         std::chrono::duration_cast<std::chrono::seconds>(
                             now - _lastActiveTime)
                             .count();
                     if (elapsed >= 5) {
+                        utils::Logger::getInstance().info(_name + " closing");
                         _running = false;
                         break;
                     }
@@ -106,7 +119,6 @@ void Kitchens::runKitchen() {
         } catch (...) {
             break;
         }
-
     }
 }
 

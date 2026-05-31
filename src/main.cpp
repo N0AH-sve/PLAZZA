@@ -1,8 +1,10 @@
 #include <exception>
+#include <filesystem>
 #include <iostream>
 
 #include "Reception/ReceptionManager.hpp"
 #include "utils/ErrorHandling/ErrorHandling.hpp"
+#include "utils/Logger/Logger.hpp"
 
 int main(const int argc, char** argv) {
     const auto prgArgv =
@@ -14,6 +16,8 @@ int main(const int argc, char** argv) {
                   << std::endl;
         return 84;
     }
+    std::filesystem::create_directories("logs");
+    plazza::utils::Logger::getInstance().setLogFile("logs/plazza.log");
     auto reception = plazza::reception::ReceptionManager(prgArgv.value());
     // try {
     reception.run();

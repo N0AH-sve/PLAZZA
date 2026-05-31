@@ -1,8 +1,16 @@
 #include "Stock.hpp"
 
+#include <cstddef>
+#include <string>
+#include <utility>
+
+#include "../utils/Logger/Logger.hpp"
+#include "IPizza.hpp"
+
 namespace plazza {
 
-Stock::Stock(std::size_t ms_replace) : _ms_replace(ms_replace) {
+Stock::Stock(std::size_t ms_replace, std::string name)
+    : _ms_replace(ms_replace), _name(std::move(name)) {
     for (int i = pizza::Dough; i <= pizza::Giant_love; ++i) {
         _ingredients[static_cast<pizza::Ingredient>(i)] = 5;
     }
@@ -29,6 +37,7 @@ void Stock::thread_function() {
         for (auto& [ingredient, qty] : _ingredients) {
             qty += 1;
         }
+        utils::Logger::getInstance().info(_name + " ingredients restocked");
     }
 }
 
